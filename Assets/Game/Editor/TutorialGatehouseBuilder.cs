@@ -336,6 +336,7 @@ namespace StealthProto.EditorTools
         {
             StackedStair(parent, LowerX0, LowerZ0, LowerFlights, LowerRise, LowerRun, WallTop, true, Base);
             parent.gameObject.AddComponent<NoClamber>(); // you can clamber onto it, not up off it
+            StairWallFace(parent, LowerX0, LowerX0 + LowerLength, WallTop, LedgeTop, BlockFront);
         }
 
         /// <summary>
@@ -349,6 +350,19 @@ namespace StealthProto.EditorTools
         {
             StackedStair(parent, UpperX0, UpperZ0, UpperFlights, UpperRise, UpperRun, LedgeTop, UpperFirstEast, LedgeTop);
             parent.gameObject.AddComponent<NoClamber>(); // you can clamber onto it, not up off it
+            StairWallFace(parent, UpperX0, UpperX0 + UpperLength, LedgeTop, DeckTop, PierFace);
+        }
+
+        /// <summary>
+        /// The wall face behind a stair, as a thin visual skin (no collider) just in front of it, and
+        /// the whole stair put on the stair-light layer: guard flashlights really light the flights,
+        /// rails and this wall, so you can see a guard on the stairs by his light.
+        /// </summary>
+        static void StairWallFace(Transform stair, float x0, float x1, float y0, float y1, float wallZ)
+        {
+            G.Visual(PrimitiveType.Cube, stair, "PH_StairWallFace", new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, wallZ - 0.015f),
+                new Vector3(x1 - x0, y1 - y0, 0.02f), G.gridMat);
+            G.SetLayerRecursively(stair, G.StairLightLayer);
         }
 
         /// <summary>

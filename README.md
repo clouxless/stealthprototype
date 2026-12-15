@@ -248,6 +248,10 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   step up onto it, instead of bumping into it (`PlayerContextActions.FindStepAcross`).
 - **Cover prompt:** until you've taken cover once (this play session), standing next to anything you
   could cling to shows "Press Shift to enter cover" (`PlayerCover.CoverLearned`).
+- **Stairs show guards' flashlights:** both stairs (flights, landings, rails and the wall behind
+  them) are on their own layer (29), the one thing guard flashlights really light. A guard coming
+  up or down lights the walls and flights round him, shadowed by the slabs, so you can see him
+  coming (`GrayboxBuilder.StairLightLayer`).
 - **Checkpoint:** reach the lower stair's top landing and from then on going down restarts you
   there (its east side), facing the ledge, with W already on his beat (`Checkpoint`,
   `PatrolOnCue.SkipToEnd`). W is moved before any guard's first look, so he can't spot you as you

@@ -20,6 +20,16 @@ namespace StealthProto.EditorTools
         internal const string Root = "Assets/_Placeholder";
         const string ScenePath = Root + "/Scenes/PH_GrayboxTest.unity";
 
+        /// <summary>Layer for stair geometry (flights, landings, rails and the wall behind them): the only
+        /// thing guard flashlights really light, so a guard on the stairs shows up. An unnamed user layer.</summary>
+        internal const int StairLightLayer = 29;
+
+        internal static void SetLayerRecursively(Transform t, int layer)
+        {
+            t.gameObject.layer = layer;
+            foreach (Transform child in t) SetLayerRecursively(child, layer);
+        }
+
         internal static Material gridMat, playerMat, guardMat, noseMat, coneMat, lampMat;
         internal static Material playerSilhouetteMat, guardSilhouetteMat;
         internal static readonly Dictionary<Vector3, Mesh> MeshCache = new Dictionary<Vector3, Mesh>();
@@ -627,11 +637,14 @@ namespace StealthProto.EditorTools
             light.intensity = 30f;
             light.color = Color.white;
             light.shadows = LightShadows.Hard;
-            // The real light isn't drawn (it would be soft). Its pool is drawn instead as a crisp,
-            // flat overlay showing exactly where it makes you Lit or Dim (LightFootprintMesh below).
-            light.cullingMask = 0;
-            light.renderingLayerMask = 0;
-            light.shadows = LightShadows.None;
+            // The real light isn't drawn on the level (it would be soft). Its pool is drawn instead as
+            // a crisp, flat overlay showing exactly where it makes you Lit or Dim (LightFootprintMesh
+            // below). Except on stairs (StairLightLayer): there it really lights the flights and the
+            // walls, so you can see a guard coming up or down them. Slabs cast shadows, so it stays
+            // on the flight he's on.
+            light.cullingMask = 1 << StairLightLayer;
+            light.renderingLayerMask = -1;
+            light.shadows = LightShadows.Hard;
             var stealthLight = flashGO.AddComponent<StealthLight>();
             stealthLight.ignoreRoot = g.transform;
 
