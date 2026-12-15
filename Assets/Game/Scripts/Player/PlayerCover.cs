@@ -249,7 +249,15 @@ namespace StealthProto
         }
 
         /// <summary>Metres from the body's centre to where the wall ends on that side, or infinity if it's beyond the swing zone.</summary>
-        float DistanceToEnd(int side, Vector3 tangent)
+        /// <summary>Is there floor about level with your feet at this point (a step up or down is fine, a drop isn't)?</summary>
+        bool FloorAt(Vector3 feet)
+        {
+            float down = controller.stepOffset + 0.25f;
+            return Occlusion.Raycast(feet + Vector3.up * 0.3f, Vector3.down, 0.3f + down, transform, null, out RaycastHit hit)
+                   && hit.normal.y > 0.6f;
+        }
+
+                float DistanceToEnd(int side, Vector3 tangent)
         {
             const float step = 0.1f;
             for (float d = step; d <= swingZone + 0.05f; d += step)
@@ -283,7 +291,9 @@ namespace StealthProto
             {
                 // Is there still wall a little ahead of us on that side?
                 Vector3 ahead = transform.position + tangent * (side * (controller.radius + 0.1f));
-                if (ProbeWall(ahead, -wallNormal, out _, out _))
+                // ...and still floor under that spot? Sliding along a wall never walks you off a drop
+                // (e.g. the end of a buttress): you stop at the edge like at the wall's end.
+                if (ProbeWall(ahead, -wallNormal, out _, out _) && FloorAt(ahead))
                 {
                     AtEdge = 0;
                     controller.Move(tangent * (along * coverSpeed * dt) + Vector3.down * (2f * dt));

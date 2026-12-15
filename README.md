@@ -247,6 +247,8 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   stairs (`PatrolOnCue`). Then head up the stairs behind him.
 - **Hanging along the wall:** hang from the walkway's east edge and shimmy into a buttress and you
   step up onto it, instead of bumping into it (`PlayerContextActions.FindStepAcross`).
+- **Cover never walks you off a drop:** sliding along a wall in cover stops where the floor ends
+  (the end of a buttress) as it does where the wall ends.
 - **Cover prompt:** after your first clamber or climb-up (onto the walkway) and until you've taken
   cover once (this play session), standing next to anything you could cling to shows "Press Shift
   to enter cover" (`PlayerCover.HintUnlocked`, `PlayerCover.CoverLearned`).
