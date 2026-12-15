@@ -296,8 +296,9 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
 - **Ledge lamp:** on a post south-west of the upper stair's entrance, over S1: a 4.2 m pool, all Lit, no Dim ring.
 - **Ledge crates:** three 1.2 m crates by the ledge's east end (landing planner).
 - **Round the back of the upper stairs:** along the ledge's south rail (1.35 m clear south of the crates), then north up the east side (1.35-1.85 m past the crates) to the 1.95 m gap behind the stairs. It passes behind S1 and stays out of the lamp's pool.
-- **No clambering onto the stairs** (`NoClamber` on both stair groups): you can't clamber,
-  jump-clamber or catch an edge onto any flight, landing or rail, so the only way up is from the foot.
+- **No clambering up off the stairs** (`NoClamber` on both stair groups): you can clamber from
+  the ledge onto a flight, but while you're on the stairs you can't clamber, jump-clamber or jump
+  to catch an edge, so you can't climb off them onto the ledge or the bridge; walk to the top.
 - **Guards on stairs:** the NavMesh is baked for a 0.3 m-radius, 1.8 m agent (`RuntimeNavMeshBaker`),
   not the default 0.5 m Humanoid, which left almost nothing of the 1.3 m railed stair lanes, so
   guards couldn't path up or down them.

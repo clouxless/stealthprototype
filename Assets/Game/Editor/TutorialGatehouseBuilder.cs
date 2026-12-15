@@ -335,7 +335,7 @@ namespace StealthProto.EditorTools
         static void BuildLowerStairs(Transform parent)
         {
             StackedStair(parent, LowerX0, LowerZ0, LowerFlights, LowerRise, LowerRun, WallTop, true, Base);
-            parent.gameObject.AddComponent<NoClamber>(); // the only way up is from the foot
+            parent.gameObject.AddComponent<NoClamber>(); // you can clamber onto it, not up off it
         }
 
         /// <summary>
@@ -348,7 +348,7 @@ namespace StealthProto.EditorTools
         static void BuildUpperStairs(Transform parent)
         {
             StackedStair(parent, UpperX0, UpperZ0, UpperFlights, UpperRise, UpperRun, LedgeTop, UpperFirstEast, LedgeTop);
-            parent.gameObject.AddComponent<NoClamber>(); // the only way up is from the foot
+            parent.gameObject.AddComponent<NoClamber>(); // you can clamber onto it, not up off it
         }
 
         /// <summary>
