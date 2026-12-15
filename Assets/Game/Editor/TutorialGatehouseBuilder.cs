@@ -559,7 +559,7 @@ namespace StealthProto.EditorTools
             // South lanes, east half: the container corridor along the parapet.
             ("container40", 29.8f, 11f, 13f, 1),
             ("container40", 42.4f, 11f, 350f, 1),
-            ("humvee", 41.5f, 19.5f, 64f, 1),          // R4's
+            ("humvee", R4HumveeX, R4HumveeZ, 64f, 1),  // R4's
             // Trucks: west one just north of L and L2 (a 20 ft container on its trailer), east one diagonal.
             ("trailer", 0.7f, 13.5f, 10f, 1),
             ("cab", 7.9f, 13f, 341f, 1),
@@ -623,6 +623,10 @@ namespace StealthProto.EditorTools
         /// <summary>Truck A (the planner's note): the cab whose headlights cover the gap between it and the south parapet.</summary>
         const float TruckAX = 20.6f, TruckAZ = 11.3f;
 
+        /// <summary>R4's Humvee (he rides in its bed); its blocks don't shade his searchlight.</summary>
+        const float R4HumveeX = 41.5f, R4HumveeZ = 19.5f;
+        static Transform r4Humvee;
+
         /// <summary>Truck A's headlights, set by BuildRoadLayout; BuildGuards hands them to T2 (standing in them = spotted).</summary>
         static StealthLight truckAHeadlights;
 
@@ -655,6 +659,7 @@ namespace StealthProto.EditorTools
         {
             var lights = G.Group(root, "PH_RoadLayoutLights");
             truckAHeadlights = null;
+            r4Humvee = null;
             foreach (var (type, x, z, yaw, stack) in LayoutProps)
             {
                 Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
@@ -667,6 +672,21 @@ namespace StealthProto.EditorTools
                 {
                     into = G.Group(parent, type == "cab" ? "PH_Truck_Cab" : type == "trailer" ? "PH_Truck_Trailer" : "PH_Truck_Load");
                     into.gameObject.AddComponent<NoClimbOnto>();
+                }
+                else if (type == "humvee")
+                {
+                    into = G.Group(parent, "PH_Humvee");
+                    if (Mathf.Abs(x - R4HumveeX) < 0.01f && Mathf.Abs(z - R4HumveeZ) < 0.01f) r4Humvee = into;
+                }
+                // Headlights as the planner draws them: a flat 34-degree sector on the floor, 14 m out,
+                // starting right at the front bumper (frontX). Inner part Lit, outer ring Dim.
+                // The vehicle's own blocks don't shade them.
+                void Headlights(string name, float frontX)
+                {
+                    Vector3 hlAt = c + rot * new Vector3(frontX + 0.02f, 1f, 0f);
+                    var hlBeam = G.SpotLamp(lights, name, hlAt, hlAt + rot * new Vector3(12f, -1f, 0f), 34f, 14f).GetComponent<StealthLight>();
+                    hlBeam.flatSector = true;
+                    hlBeam.ignoreRoot = into;
                 }
                 // A box in the piece's own frame: lx along its length (+ = front), lz across, y up from the deck.
                 void Part(string name, float lx0, float lx1, float y0, float y1, float lz0, float lz1)
@@ -700,18 +720,14 @@ namespace StealthProto.EditorTools
                         Part("PH_HumveeBedSide", -2.45f, -0.5f, HumveeBedFloor, 1.3f, -1.1f, -1f);
                         Part("PH_HumveeBedSide", -2.45f, -0.5f, HumveeBedFloor, 1.3f, 1f, 1.1f);
                         Part("PH_HumveeTailgate", -2.45f, -2.35f, HumveeBedFloor, 1.3f, -1f, 1f);
-                        // Headlights: one wide beam out of the front, Lit down the road ahead.
-                        Vector3 hl = c + rot * new Vector3(2.65f, 1f, 0f);
-                        G.SpotLamp(lights, "PH_HumveeHeadlight", hl, hl + rot * new Vector3(12f, -1f, 0f), 34f, 14f);
+                        Headlights("PH_HumveeHeadlight", 2.45f);
                         break;
                     case "cab":
                         // Tractor unit: cab at the front, a low chassis behind it (low enough to sit
                         // under a trailer's nose without clipping it).
                         Part("PH_TruckCab", -0.5f, 3.1f, 0f, 3.2f, -1.25f, 1.25f);
                         Part("PH_TruckChassis", -3.1f, -0.5f, 0f, CabChassisTop, -1.25f, 1.25f);
-                        // Headlights, as the planner draws them: one 34-degree beam, 14 m out of the front, like a Humvee's.
-                        Vector3 cabLamp = c + rot * new Vector3(3.3f, 1f, 0f);
-                        G.SpotLamp(lights, "PH_TruckHeadlight", cabLamp, cabLamp + rot * new Vector3(12f, -1f, 0f), 34f, 14f);
+                        Headlights("PH_TruckHeadlight", 3.1f);
                         if (Mathf.Abs(x - TruckAX) < 0.01f && Mathf.Abs(z - TruckAZ) < 0.01f)
                         {
                             // Truck A also has a wide close beam, every bit of it Lit, from just inside
@@ -882,7 +898,8 @@ namespace StealthProto.EditorTools
             // route: east along the container corridor, back west down the median, behind L and L2,
             // through the west zigzag, onto the deck, and round the gatehouse to the chamber wall top.
             Post("R1", D(-31f, 15f), 90f, 60f);                          // behind the west light wall
-            Post("R4", HumveeBed(41.5f, 19.5f, 64f), 120f, 120f);        // swivel searchlight, Humvee bed
+            Post("R4", HumveeBed(R4HumveeX, R4HumveeZ, 64f), 120f, 120f, 24f); // swivel searchlight, Humvee bed: a slow, even sweep (24 s side to side)
+            GameObject.Find("PH_Guard_R4").GetComponent<GuardBrain>().evenSweep = true;
             Post("T2", D(30f, 19.5f), 206f, 180f);                       // north lanes, sweeping half round
             // Truck A's headlights are T2's eyes: cross the beam between the cab and the south parapet
             // and he spots you at once, wherever he's looking. Otherwise you could walk straight from
@@ -922,6 +939,7 @@ namespace StealthProto.EditorTools
                 beamStealth.litFraction = 1f;
                 beamStealth.litRangeFraction = 1f;
                 beamStealth.ignoreRoot = r4.transform;
+                beamStealth.alsoIgnore = r4Humvee; // the Humvee he stands in doesn't block it
                 r4.GetComponent<GuardVision>().searchlights = new[] { beamStealth };
                 beam.cullingMask = 0; // drawn as a crisp footprint, like the other stark lights
                 beam.renderingLayerMask = 0;

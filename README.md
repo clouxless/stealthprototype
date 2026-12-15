@@ -341,7 +341,8 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   the deck's east edge (P2 stops there and looks out over the bank), and west along the deck's north
   edge to the chamber wall top. Also: R1 behind the west light wall (two Humvees with headlights
   behind a checkpoint boom gate, one 7.3 m arm per carriageway; the headlights shine under the arms), R4 in a Humvee bed with a swivel searchlight (a narrow 12 m beam that
-  turns with his head: in it you're spotted at once), T2 standing in the north lanes sweeping 180
+  turns with his head: in it you're spotted at once; a slow, even 24 s from side to side, and his
+  Humvee doesn't block it), T2 standing in the north lanes sweeping 180
   degrees, B1 behind the boom gates, and P1 walking the strip between the gatehouse and the chamber
   edge. Containers and crates placed on a trailer sit on its deck (you can still crawl under). The
   road itself has no lampposts now; the deck has five lamps and there's a work light at the median's
@@ -350,8 +351,9 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   jump-clamber or catch an edge onto them, so you go round or crawl under, never over. A cab's
   chassis sits under a trailer's nose (0.95 m, below the 1.0 m deck underside), and a trailer leaves
   out a landing leg where a chassis is under it, so nothing clips.
-- **Headlights:** every Humvee and truck cab has them, matching the planner's cones (34 degrees,
-  14 m out of the front, Lit). The cab by point 8 lights the north half of the space under the east
+- **Headlights:** every Humvee and truck cab has them, matching the planner's cones exactly: a flat
+  34-degree sector on the floor starting at the front bumper, 14 m out (inner part Lit, outer ring
+  Dim; `StealthLight.flatSector`). The vehicle itself doesn't shade them. The cab by point 8 lights the north half of the space under the east
   trailer; the south half (and point 7) stays dark.
 - **Truck A** (the diagonal cab south of the east trailer) also has a wide, all-Lit close beam
   that fills the gap between its front and the south parapet. It's T2's searchlight: cross it and

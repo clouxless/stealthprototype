@@ -84,6 +84,8 @@ namespace StealthProto
         [Header("Head sweep")]
         public float sweepAngle = 45f;
         public float sweepSpeed = 1.6f;
+        [Tooltip("Turn the head at an even speed from side to side (no easing at the ends). Same period as the eased sweep.")]
+        public bool evenSweep;
 
         [Header("Shooting")]
         public int fireDamage = 1;
@@ -427,6 +429,9 @@ namespace StealthProto
                 Transform p = route.GetPoint(routeIndex);
                 FaceTowards(transform.position + p.forward, dt);
             }
+            // A one-point route (a post): he just stays, so his head sweep runs on unbroken
+            // instead of snapping back to centre and restarting every few seconds.
+            if (route.Count < 2) return;
             if (waitTimer >= route.WaitAt(routeIndex) && (mayLeavePoint == null || mayLeavePoint(routeIndex)))
             {
                 waitTimer = 0f;
@@ -915,7 +920,9 @@ namespace StealthProto
             wasSweeping = sweep;
             if (sweep) sweepTimer += dt;
 
-            float targetYaw = sweep ? Mathf.Sin(sweepTimer * sweepSpeed) * sweepAngle : 0f;
+            float wave = Mathf.Sin(sweepTimer * sweepSpeed);
+            if (evenSweep) wave = Mathf.Asin(wave) * (2f / Mathf.PI); // triangle wave: constant turn speed
+            float targetYaw = sweep ? wave * sweepAngle : 0f;
             float current = Mathf.DeltaAngle(0f, head.localEulerAngles.y);
             head.localRotation = Quaternion.Euler(0f, Mathf.MoveTowards(current, targetYaw, 120f * dt), 0f);
         }

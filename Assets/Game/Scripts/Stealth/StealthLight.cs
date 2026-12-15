@@ -32,6 +32,11 @@ namespace StealthProto
 
         [Tooltip("Colliders under this transform never block this light (e.g. the guard carrying a flashlight).")]
         public Transform ignoreRoot;
+        [Tooltip("A second set of colliders that never block this light (e.g. the vehicle a guard's searchlight is mounted in).")]
+        public Transform alsoIgnore;
+
+        [Tooltip("Spot only: a flat sector on the floor instead of a 3D cone. Lit (or Dim) within spotAngle of the light's facing, seen from above, out to range measured flat, starting right at the light. Headlights: the pool starts at the bumper, as the layout planner draws it.")]
+        public bool flatSector;
 
         [Tooltip("World-space boxes this light never reaches (Dark inside, whatever the geometry): e.g. the stairs, for the ledge searchlights.")]
         public Bounds[] blindZones = new Bounds[0];
@@ -101,6 +106,23 @@ namespace StealthProto
                     break;
                 }
 
+                case LightType.Spot when flatSector:
+                {
+                    Vector3 flat = point - lightPos;
+                    flat.y = 0f;
+                    float d = flat.magnitude;
+                    if (d > lightComponent.range) return LightTier.Dark;
+                    Vector3 facing = transform.forward;
+                    facing.y = 0f;
+                    float halfAngle = lightComponent.spotAngle * 0.5f;
+                    float angle = d > 0.001f && facing.sqrMagnitude > 0.0001f ? Vector3.Angle(facing, flat) : 0f;
+                    if (angle > halfAngle) return LightTier.Dark;
+                    float r = Mathf.Tan(angle * Mathf.Deg2Rad) / Mathf.Tan(halfAngle * Mathf.Deg2Rad);
+                    bool core = steppedCookie ? r <= litFraction : true;
+                    tier = core && d <= lightComponent.range * litRangeFraction ? LightTier.Lit : LightTier.Dim;
+                    break;
+                }
+
                 case LightType.Spot:
                 {
                     Vector3 toPoint = point - lightPos;
@@ -125,7 +147,7 @@ namespace StealthProto
                 // A guard-held searchlight: crates only shade you while you cling to them (CoverOnlyShadow).
                 return CoverOnlyShadow.Blocked(occlusionFrom.position, point, target, ignoreRoot) ? LightTier.Dark : tier;
             }
-            if (Occlusion.Blocked(lightPos, point, target, ignoreRoot)) return LightTier.Dark;
+            if (Occlusion.Blocked(lightPos, point, target, ignoreRoot, alsoIgnore)) return LightTier.Dark;
             return tier;
         }
 
