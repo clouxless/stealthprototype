@@ -148,6 +148,10 @@ namespace StealthProto
                 return CoverOnlyShadow.Blocked(occlusionFrom.position, point, target, ignoreRoot) ? LightTier.Dark : tier;
             }
             if (Occlusion.Blocked(lightPos, point, target, ignoreRoot, alsoIgnore)) return LightTier.Dark;
+            // A flat sector (headlights) also needs a clear line at body height: a beam that only
+            // skims under a trailer's deck doesn't light someone hiding under it.
+            if (flatSector && Occlusion.Blocked(lightPos + Vector3.up * 0.2f, point + Vector3.up * 1.2f, target, ignoreRoot, alsoIgnore))
+                return LightTier.Dark;
             return tier;
         }
 
