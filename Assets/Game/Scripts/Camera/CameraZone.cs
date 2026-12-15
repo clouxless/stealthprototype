@@ -99,8 +99,8 @@ namespace StealthProto
                 float z = Mathf.Max(player.z, holdUntilZ);
                 if (player.z < followSouthOfZ)
                 {
-                    float t = Mathf.Clamp01((followSouthOfZ - player.z) / Mathf.Max(0.01f, southBlend));
-                    z = Mathf.Lerp(holdUntilZ, player.z + southCentreOffset, t);
+                    float blend = Mathf.Clamp01((followSouthOfZ - player.z) / Mathf.Max(0.01f, southBlend));
+                    z = Mathf.Lerp(holdUntilZ, player.z + southCentreOffset, blend);
                 }
                 player = new Vector3(railPoint.x, railPoint.y, z);
             }
