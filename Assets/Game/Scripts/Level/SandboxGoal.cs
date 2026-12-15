@@ -56,6 +56,7 @@ namespace StealthProto
         void Restart()
         {
             Time.timeScale = 1f;
+            Checkpoint.Clear(); // you beat the level: start again from the very beginning
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 

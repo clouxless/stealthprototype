@@ -38,7 +38,7 @@ namespace StealthProto
         GUIStyle label, marker, prompt, keys;
 
         /// <summary>Always on screen, debug or not.</summary>
-        const string KeyNote = "E: interact    V: first-person    C: crawl    Shift: cover    Q: focus    F3: debug";
+        const string KeyNote = "E: interact    V: first-person    C: crawl    Shift: cover    Q: focus    F3: debug    Esc: quit";
 
         void Start()
         {
@@ -67,11 +67,21 @@ namespace StealthProto
                 XRay = !XRay;
                 Shader.SetGlobalFloat(XRayId, XRay ? 1f : 0f);
             }
+            if (kb.escapeKey.wasPressedThisFrame) Quit();
             if (kb.rKey.wasPressedThisFrame)
             {
                 Time.timeScale = 1f;
                 SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             }
+        }
+
+        static void Quit()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
         }
 
         void OnGUI()

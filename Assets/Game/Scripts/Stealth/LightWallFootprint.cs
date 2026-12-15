@@ -9,7 +9,8 @@ namespace StealthProto
     /// light's pool reaches a wall on one of wallLayers (the stairs: flights' sides, rails, the wall
     /// face behind them), a flat overlay is draped over it, bright where the light makes a point Lit,
     /// faint where Dim (StealthLight.TierAt), nothing where Dark or shadowed. Casts a fan of rays from
-    /// the light across its width and up and down; only runs while one of those walls is in range.
+    /// the light across its width and up and down; only runs while its carrier stands on one of those
+    /// layers (a guard on the stairs) and one of those walls is in range.
     /// </summary>
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class LightWallFootprint : MonoBehaviour
@@ -72,6 +73,11 @@ namespace StealthProto
         void Rebuild()
         {
             if (source == null || lightComponent == null || !lightComponent.enabled || lightComponent.intensity <= 0f || !source.isActiveAndEnabled) { Clear(); return; }
+            // Only while whoever carries it (ignoreRoot) is standing on the stairs themselves, not
+            // looking at them from the ledge or the bridge.
+            Transform carrier = source.ignoreRoot != null ? source.ignoreRoot : source.transform;
+            if (!Occlusion.Raycast(carrier.position + Vector3.up * 0.3f, Vector3.down, 0.8f, carrier, null, out RaycastHit under)
+                || (wallLayers.value & (1 << under.collider.gameObject.layer)) == 0) { Clear(); return; }
             float range = lightComponent.range;
             Vector3 origin = source.transform.position;
             // Cheap early out: no stair wall anywhere near this light.

@@ -22,6 +22,9 @@ namespace StealthProto
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { savedScene = null; savedName = null; }
 
+        /// <summary>Forget the saved checkpoint: the next restart starts at the level's beginning.</summary>
+        public static void Clear() { savedScene = null; savedName = null; }
+
         Transform player;
         bool reached;
 

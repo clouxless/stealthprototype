@@ -57,8 +57,9 @@ and turn on **Lighting > Additional Lights > Cast Shadows**.
 | Aim / fire | Hold RMB, LMB to fire | Hold LT, RT to fire |
 | First-person look (can't move, fire along view) | V | R3 |
 | Zoom camera | Mouse wheel | D-pad up / down |
-| Toggle vision cones / noise rings / debug panel and help | F1 / F2 / F3 | Cones and debug panel start off; a key note (E, V, C, Shift, Q, F3) is always shown at the top |
+| Toggle vision cones / noise rings / debug panel and help | F1 / F2 / F3 | Cones and debug panel start off; a key note (E, V, C, Shift, Q, F3, Esc) is always shown at the top |
 | Restart | R | |
+| Quit | Esc | |
 
 While hanging: the stick shimmies along the edge, E climbs up, Space or C lets go.
 
@@ -251,11 +252,12 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
 - **Stairs show guards' flashlights:** both stairs (flights, landings, rails and the wall behind
   them) are on their own layer (29). There a guard's flashlight draws its crisp pool on the walls
   as well as the floor, bright where Lit, faint where Dim, cut off by the slabs, so you can see him
-  coming up or down (`LightWallFootprint`, `GrayboxBuilder.StairLightLayer`).
+  coming up or down. Only guards standing on the stairs do this; one looking at them from the ledge
+  or the bridge doesn't (`LightWallFootprint`, `GrayboxBuilder.StairLightLayer`).
 - **Checkpoint:** reach the lower stair's top landing and from then on going down restarts you
   there (its east side), facing the ledge, with W already on his beat (`Checkpoint`,
   `PatrolOnCue.SkipToEnd`). W is moved before any guard's first look, so he can't spot you as you
-  appear. It lasts until you stop play mode.
+  appear. It lasts until you stop play mode or beat the level (then you start from the very beginning).
 - **Dolphins:** dash off the tip to jump out to them: gaps of 3.6, 3.2 and 3.2 m, then 4.2 m to
   the last one, where a short jump ends in a ledge catch. A placeholder item marker sits on the
   last one.
