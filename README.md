@@ -247,8 +247,9 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   stairs (`PatrolOnCue`). Then head up the stairs behind him.
 - **Hanging along the wall:** hang from the walkway's east edge and shimmy into a buttress and you
   step up onto it, instead of bumping into it (`PlayerContextActions.FindStepAcross`).
-- **Cover prompt:** until you've taken cover once (this play session), standing next to anything you
-  could cling to shows "Press Shift to enter cover" (`PlayerCover.CoverLearned`).
+- **Cover prompt:** after your first clamber or climb-up (onto the walkway) and until you've taken
+  cover once (this play session), standing next to anything you could cling to shows "Press Shift
+  to enter cover" (`PlayerCover.HintUnlocked`, `PlayerCover.CoverLearned`).
 - **Stairs show guards' flashlights:** both stairs (flights, landings, rails and the wall behind
   them) are on their own layer (29). There a guard's flashlight draws its crisp pool on the walls
   as well as the floor, bright where Lit, faint where Dim, cut off by the slabs, so you can see him

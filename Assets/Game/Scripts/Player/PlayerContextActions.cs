@@ -406,6 +406,7 @@ namespace StealthProto
             NoiseSystem.Emit(transform.position, climbNoiseRadius, 0.3f, null, SoundKind.Movement, gameObject);
             motor.ExternalControl = false;
             Busy = false;
+            PlayerCover.HintUnlocked = true; // first clamber done (onto the walkway): the cover hint may show now
         }
 
         // ---------------------------------------------------------------- ledge hang
@@ -614,6 +615,7 @@ namespace StealthProto
                 yield return Move(transform.position, raised, 0.15f + climbTimePerMetre * hangDepth);
                 yield return Move(raised, stand, 0.2f);
                 NoiseSystem.Emit(transform.position, climbNoiseRadius, 0.3f, null, SoundKind.Movement, gameObject);
+                PlayerCover.HintUnlocked = true; // climbed up onto something: the cover hint may show now
             }
             else if (stepAcross)
             {

@@ -54,7 +54,11 @@ namespace StealthProto
         /// </summary>
         public static bool CoverLearned { get; private set; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => CoverLearned = false;
+        static void ResetStatics() { CoverLearned = false; HintUnlocked = false; }
+
+        /// <summary>The cover hint stays hidden until the player's first clamber (onto the walkway at the
+        /// start), so it isn't the very first thing they see. Set by PlayerContextActions.</summary>
+        public static bool HintUnlocked { get; set; }
         bool coverNearby;
         float coverProbeTimer;
 
@@ -65,7 +69,7 @@ namespace StealthProto
                 if (PreviewingKnock) return InCover ? "Release LMB: knock  |  let go of Shift: cancel" : "Release LMB: knock  |  move: cancel";
                 if (InCover) return Swinging ? "Corner view  |  hold LMB: knock" : LowCover ? "Crouched in cover  |  hold LMB: knock" : "In cover  |  hold LMB: knock";
                 if (inDuct) return "Hold LMB: knock";
-                if (!CoverLearned && coverNearby) return "Press Shift to enter cover";
+                if (!CoverLearned && HintUnlocked && coverNearby) return "Press Shift to enter cover";
                 return null;
             }
         }

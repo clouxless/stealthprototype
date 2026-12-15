@@ -72,7 +72,7 @@ namespace StealthProto
 
             float elapsed = reached ? finishTime : Time.time - startTime;
             string clock = $"{(int)(elapsed / 60f)}:{elapsed % 60f:00.0}";
-            GUI.Label(new Rect(Screen.width - 412, 12, 400, 60),
+            GUI.Label(new Rect(Screen.width - 412, 48, 400, 60), // below the key note
                 $"[PH] SANDBOX: {objective}\n{clock}   alerts {alerts}   takedowns {takedowns}", corner);
 
             if (!reached) return;
