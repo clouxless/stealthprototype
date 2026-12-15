@@ -293,8 +293,14 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   second. With one hit point, that half second is your window: dash out of the beam or get
   something solid over you. Out of the beam for 0.6 s and it lets go and swings back
   to its path.
-- **Ledge lamp:** on a post south-west of the upper stair's entrance, over S1: a 4.2 m pool, all Lit, no Dim ring.
-- **Ledge crates:** three 1.2 m crates by the ledge's east end (landing planner).
+- **Ledge lamp:** on a post at (15, -0.5), lighting S1: a 4.2 m pool, all Lit, no Dim ring.
+- **Ledge crates** (landing planner, 1.2 m): two by the south-east corner; **A** (20, 2.5) and **B**
+  (15.5, 3): from A you can creep west along the upper stair's south side in the dark, hide just
+  north of B (it shades you from S1's flashlight), then step onto the stair. **C** (5.5, -2) and
+  **D** (6.5, -1): the nook east of C and south of D is in the shadow of L2's light. One more at (9, -3.5).
+- **Searchlight shadows:** the round pools are cast from overhead, but their shadows are worked
+  out from the lamp in the guard's hands (`StealthLight.occlusionFrom`), so crates throw shadows
+  away from the bridge.
 - **Round the back of the upper stairs:** along the ledge's south rail (1.35 m clear south of the crates), then north up the east side (1.35-1.85 m past the crates) to the 1.95 m gap behind the stairs. It passes behind S1 and stays out of the lamp's pool.
 - **No clambering up off the stairs** (`NoClamber` on both stair groups): you can clamber from
   the ledge onto a flight, but while you're on the stairs you can't clamber, jump-clamber or jump

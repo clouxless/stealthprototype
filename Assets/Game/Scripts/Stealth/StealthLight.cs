@@ -57,6 +57,9 @@ namespace StealthProto
         void OnDisable() => All.Remove(this);
 
         /// <summary>The tier this light gives a world point. target's colliders don't block it.</summary>
+        [Tooltip("Optional: test shadows from here instead of from the light (a pool cast from overhead that should look as if it comes from a lamp somewhere else, e.g. a guard's handheld searchlight).")]
+        public Transform occlusionFrom;
+
         public LightTier TierAt(Vector3 point, Transform target)
         {
             if (lightComponent == null || !lightComponent.enabled || lightComponent.intensity <= 0f) return LightTier.Dark;
@@ -111,6 +114,7 @@ namespace StealthProto
                     return LightTier.Dark;
             }
 
+            if (occlusionFrom != null) lightPos = occlusionFrom.position;
             if (Occlusion.Blocked(lightPos, point, target, ignoreRoot)) return LightTier.Dark;
             return tier;
         }

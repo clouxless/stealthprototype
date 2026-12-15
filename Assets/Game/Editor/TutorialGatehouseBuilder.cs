@@ -720,13 +720,13 @@ namespace StealthProto.EditorTools
             // being kept in step with him by StairWatch.) While the relief walks back up, the ledge
             // post is empty: that's your gap to follow S1 up.
             Vector3 Ld(float x, float z) => new Vector3(x, LedgeTop, z);
-            // S1 stands by the ledge lamp, in its pool (walk up to him and you're Lit), 4.7 m
-            // south-south-east of the upper stair's entrance (the open floor west of flight 1), facing
-            // it, so the far edge of his flashlight's Lit cone (6 m) covers it.
-            Vector3 stairEntrance = Ld(UpperX0 + 0.9f, UpperZ0 + Lane * 0.5f);
+            // S1 stands by the ledge lamp, in its pool (walk up to him and you're Lit), facing north-west
+            // across the ledge toward the upper stair's foot. Crate B shades the foot from his
+            // flashlight: the sneak route is crate A -> along the stair's south side -> hide north of B
+            // -> onto the stair.
             Vector3 watchPos = Ld(16.6f, 0.9f);
-            Vector3 toEntrance = stairEntrance - watchPos;
-            var shiftLoop = G.Route(routes, "PH_Route_Shift_Loop", true, 3f, (watchPos, Mathf.Atan2(toEntrance.x, toEntrance.z) * Mathf.Rad2Deg));
+            const float s1Yaw = 320f; // planner v155: turned a little west, so the gap between crates A and B stays dark
+            var shiftLoop = G.Route(routes, "PH_Route_Shift_Loop", true, 3f, (watchPos, s1Yaw));
             Vector3 postPos = D(14f, 7.8f);
             var shiftPost = G.Route(routes, "PH_Route_Shift_Post", true, 3f, (postPos, 160f));
             // The relief comes down and stops beside S1 (out of his beam), and S1 stays on his spot
@@ -737,7 +737,7 @@ namespace StealthProto.EditorTools
             // After the swap the newcomer doesn't take S1's spot: he goes to the ledge's south edge,
             // east, facing out over the water (landing planner, "S2 endpoint").
             var shiftAfter = G.Route(routes, "PH_Route_Shift_After", true, 3f, (Ld(17f, -3f), 180f));
-            var shiftPartner = G.Route(routes, "PH_Route_Shift_Partner", true, 3f, (watchPos, Mathf.Atan2(toEntrance.x, toEntrance.z) * Mathf.Rad2Deg));
+            var shiftPartner = G.Route(routes, "PH_Route_Shift_Partner", true, 3f, (watchPos, s1Yaw));
             G.BuildGuard("PH_Guard_S1", watchPos, shiftLoop.GetPoint(0).eulerAngles.y, shiftLoop, player);
             G.BuildGuard("PH_Guard_S2", postPos, 160f, shiftPost, player);
             var s1 = GameObject.Find("PH_Guard_S1").GetComponent<GuardBrain>();
@@ -806,7 +806,7 @@ namespace StealthProto.EditorTools
             // (v57), a 4.2 m pool (the Lit core it had before). The cone is set to that radius on
             // the floor and the range reaches past its rim. The south-east corner stays dark.
             const float lampPool = 4.2f, lampHeight = 3.4f;
-            Vector3 lampAt = new Vector3(15f, LedgeTop + lampHeight, 1.5f);
+            Vector3 lampAt = new Vector3(15f, LedgeTop + lampHeight, -0.5f); // planner v155
             var lamp = G.SpotLamp(lights, "PH_Lamp", lampAt, lampAt + Vector3.down, 2f * Mathf.Atan(lampPool / lampHeight) * Mathf.Rad2Deg,
                 1.3f * Mathf.Sqrt(lampPool * lampPool + lampHeight * lampHeight));
             var lampStealth = lamp.GetComponent<StealthLight>();
@@ -816,7 +816,10 @@ namespace StealthProto.EditorTools
                 new Vector3(lampAt.x, LedgeTop + 1.7f, lampAt.z), new Vector3(0.15f, 1.7f, 0.15f), G.gridMat);
 
             // Crates by the ledge's east end (landing planner): 1.2 m cubes, low enough to clamber.
-            foreach (var (cx, cz) in new[] { (18.5f, -2f), (19.5f, -1f), (20f, 2.5f) })
+            // A (20, 2.5) and B (15.5, 3): sneak from A to B along the upper stair's south side in the
+            // dark, hide north of B, then step onto the stair. C (5.5, -2) and D (6.5, -1): the nook
+            // east of C and south of D is in the shadow of L2's light.
+            foreach (var (cx, cz) in new[] { (18.5f, -2f), (19.5f, -1f), (20f, 2.5f), (15.5f, 3f), (5.5f, -2f), (6.5f, -1f), (9f, -3.5f) })
                 G.Block(root, "PH_Crate", new Vector3(cx, LedgeTop + 0.6f, cz), Vector3.one * 1.2f, Quaternion.identity);
         }
 
@@ -859,6 +862,8 @@ namespace StealthProto.EditorTools
             var aim = held.gameObject.AddComponent<HeldSearchlight>();
             aim.source = light.transform;
             aim.floorY = LedgeTop;
+            // Shadows come from his lamp, not from overhead: crates throw them away from the bridge.
+            stealth.occlusionFrom = held;
             return stealth;
         }
 
