@@ -20,6 +20,20 @@ namespace StealthProto.EditorTools
         internal const string Root = "Assets/_Placeholder";
         const string ScenePath = Root + "/Scenes/PH_GrayboxTest.unity";
 
+        /// <summary>Layer for stair geometry (flights, landings, rails and the wall behind them): guard
+        /// flashlights draw their crisp overlay on its walls too, so a guard on the stairs shows up. An unnamed user layer.</summary>
+        internal const int StairLightLayer = 29;
+
+        /// <summary>Layer for things left out of the guards' NavMesh (they duck under them: the road boom
+        /// gates' arms). Still solid for the player. An unnamed user layer.</summary>
+        internal const int NavIgnoreLayer = 28;
+
+        internal static void SetLayerRecursively(Transform t, int layer)
+        {
+            t.gameObject.layer = layer;
+            foreach (Transform child in t) SetLayerRecursively(child, layer);
+        }
+
         internal static Material gridMat, playerMat, guardMat, noseMat, coneMat, lampMat;
         internal static Material playerSilhouetteMat, guardSilhouetteMat;
         internal static readonly Dictionary<Vector3, Mesh> MeshCache = new Dictionary<Vector3, Mesh>();
@@ -621,14 +635,15 @@ namespace StealthProto.EditorTools
             flashGO.transform.localRotation = Quaternion.Euler(12f, 0f, 0f);
             var light = flashGO.AddComponent<Light>();
             light.type = LightType.Spot;
-            light.range = 14f;
+            light.range = 7f;     // the footprint overlay samples this far; the Lit area is the cone to Mid
             light.spotAngle = 70f;
             light.innerSpotAngle = 68f;
             light.intensity = 30f;
             light.color = Color.white;
             light.shadows = LightShadows.Hard;
             // The real light isn't drawn (it would be soft). Its pool is drawn instead as a crisp,
-            // flat overlay showing exactly where it makes you Lit or Dim (LightFootprintMesh below).
+            // flat overlay showing exactly where it makes you Lit or Dim: on the floor
+            // (LightFootprintMesh) and, on the stairs, on the walls too (LightWallFootprint).
             light.cullingMask = 0;
             light.renderingLayerMask = 0;
             light.shadows = LightShadows.None;
@@ -640,6 +655,8 @@ namespace StealthProto.EditorTools
             vision.target = player;
             vision.viewDistance = 13f;
             vision.halfAngle = 35f;
+            // Default kit: the flashlight lights the sight cone out to Mid (zones B and C).
+            stealthLight.coneOf = vision;
 
             var brain = g.AddComponent<GuardBrain>();
             brain.route = route;
@@ -661,6 +678,14 @@ namespace StealthProto.EditorTools
             footprint.AddComponent<MeshFilter>();
             footprint.AddComponent<MeshRenderer>().sharedMaterial = coneMat;
             footprint.AddComponent<LightFootprintMesh>().source = stealthLight;
+
+            var wallPrint = new GameObject("PH_FlashlightWallFootprint");
+            wallPrint.transform.SetParent(g.transform, false);
+            wallPrint.AddComponent<MeshFilter>();
+            wallPrint.AddComponent<MeshRenderer>().sharedMaterial = coneMat;
+            var wallMesh = wallPrint.AddComponent<LightWallFootprint>();
+            wallMesh.source = stealthLight;
+            wallMesh.wallLayers = 1 << StairLightLayer;
         }
 
         /// <summary>
