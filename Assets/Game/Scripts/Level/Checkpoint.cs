@@ -19,6 +19,8 @@ namespace StealthProto
         [Tooltip("On respawn here, these guards start at the first point of the matching route in placeRoutes, on that route (e.g. the ledge shift change already done).")]
         public GuardBrain[] placeGuards;
         public PatrolRoute[] placeRoutes;
+        [Tooltip("Optional, per placed guard: his head sweep half-angle there (degrees; below 0 leaves it).")]
+        public float[] placeSweepAngles;
         [Tooltip("On respawn here, these are switched off (e.g. a shift change that's already behind you).")]
         public Behaviour[] disableOnRespawn;
 
@@ -64,6 +66,11 @@ namespace StealthProto
                     Transform at = route.GetPoint(0);
                     guard.transform.SetPositionAndRotation(at.position, at.rotation);
                     guard.route = route;
+                    if (placeSweepAngles != null && i < placeSweepAngles.Length && placeSweepAngles[i] >= 0f)
+                    {
+                        guard.sweepAngle = placeSweepAngles[i];
+                        guard.sweepSpeed = Mathf.PI / 8f;
+                    }
                 }
         }
 

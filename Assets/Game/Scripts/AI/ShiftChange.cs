@@ -38,12 +38,18 @@ namespace StealthProto
         public PatrolRoute handoverRoute;
         [Tooltip("Optional: from the first swap on, the post is here instead (the guard going up walks to it, and later reliefs start from it).")]
         public PatrolRoute handoverPostRoute;
+        [Tooltip("Optional: one shift change only. After the swap the guard going up walks this route instead of to the post, and at its last point takes up leaveFinal (a post) for good. No more reliefs after that.")]
+        public PatrolRoute leaveWalk;
+        public PatrolRoute leaveFinal;
+        [Tooltip("Head sweep for the guard once he's at leaveFinal: half-angle in degrees, and radians per second.")]
+        public float leaveSweepAngle = 30f, leaveSweepSpeed = Mathf.PI / 8f;
+        GuardBrain leaver;
         public Transform player;
         [Tooltip("World-space box; the first relief starts when the player steps into it.")]
         public Bounds startZone;
         public float startDelay = 1.5f;
 
-        public enum Phase { Waiting, Relieving, Meeting, Handover }
+        public enum Phase { Waiting, Relieving, Meeting, Handover, Leaving }
         public Phase CurrentPhase { get; private set; } = Phase.Waiting;
         /// <summary>True once the player has reached startZone.</summary>
         public bool Started { get; private set; }
@@ -76,6 +82,7 @@ namespace StealthProto
         void Update()
         {
             if (patrolling == null || onPost == null) return;
+            if (CurrentPhase == Phase.Leaving) { TickLeaving(); return; } // the shift's over: just see him to his new post
             if (onPost.State == GuardState.Down) { enabled = false; return; }
             if (patrolling.State == GuardState.Down)
             {
@@ -135,13 +142,33 @@ namespace StealthProto
                     if (timer > 0f) return;
                     if (handoverRoute != null) onPost.AssignRoute(handoverRoute);
                     else onPost.AssignRoute(patrolRoute, handoverStartIndex);
+                    if (leaveWalk != null && leaveFinal != null)
+                    {
+                        // One shift only: he walks off to his new post, and that's it.
+                        leaver = patrolling;
+                        leaver.AssignRoute(leaveWalk);
+                        (patrolling, onPost) = (onPost, patrolling);
+                        CurrentPhase = Phase.Leaving;
+                        break;
+                    }
                     if (handoverPostRoute != null) postRoute = handoverPostRoute;
                     patrolling.AssignRoute(postRoute);
                     (patrolling, onPost) = (onPost, patrolling);
                     timer = reliefInterval;
                     CurrentPhase = Phase.Waiting;
                     break;
+
             }
+        }
+
+        void TickLeaving()
+        {
+            if (leaver == null || leaver.State == GuardState.Down) { enabled = false; return; }
+            if (!leaver.StandingAt(leaveWalk.GetPoint(leaveWalk.Count - 1).position, 1.5f)) return;
+            leaver.AssignRoute(leaveFinal);
+            leaver.sweepAngle = leaveSweepAngle;
+            leaver.sweepSpeed = leaveSweepSpeed;
+            enabled = false;
         }
 
         void OnDrawGizmosSelected()

@@ -341,9 +341,8 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   the lanes.
 - **Bridge:** a 15.6 m, four-lane road (3.9 m lanes) from x -40 to 66, over chamber 1 (centre x -17), the pier, and the
   east bank. Both ends are walled off past the climb limit.
-- **Road layout (v85):** built from the blank road layout planner, version 359, with overlapping
-  pieces nudged apart (written back to the planner; `design/tutorial-gatehouse/road/road-layout-v3.json`
-  in the project files; `LayoutProps`,
+- **Road layout (v103):** built from the blank road layout planner, version 440
+  (`design/tutorial-gatehouse/road/road-layout-v4.json` in the project files; `LayoutProps`,
   `LayoutLamps` and the road guards in the builder). It's laid out round one intended route: from
   the top of the upper stairs east along the south parapet in a corridor behind two 40 ft containers,
   back west down the median, west behind L and L2 (a truck screens you from the north), through a
@@ -370,6 +369,15 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   34-degree sector on the floor starting at the front bumper, 14 m out (inner part Lit, outer ring
   Dim; `StealthLight.flatSector`). The vehicle itself doesn't shade them. The cab by point 8 lights the north half of the space under the east
   trailer; the south half (and point 7) stays dark.
+- **Car A** (planner v440: the car at (2.5, 20) by the deck's west end, headlights on): its whole
+  beam is G1 and G2's eyes ("guards Y and X"): step into it, round "highlighted spot A" (12.5, 17),
+  and they spot you at once, so you can't cut from route point 7 to 23. Other cars have their
+  lights off (the planner's per-vehicle Headlights toggle; cabs and Humvees default on).
+- **Shift change, once (v440):** after the swap on the ledge, the guard going up doesn't stay by the
+  stair's top: he walks west along the south side of the road, ducking under the boom gate, to
+  the light wall's south end (planner "guard Z", (-29, 9)) and stands there facing east, sweeping
+  60 degrees. No more reliefs after that. Guards can path under the road boom gates' arms (left
+  out of the NavMesh, layer 28); you crawl under them.
 - **Truck A** (the diagonal cab south of the east trailer) also has a wide, all-Lit close beam
   that fills the gap between its front and the south parapet. It's T2's searchlight: cross it and
   T2 spots you at once, so you can't walk straight from the start of the route to the west half.

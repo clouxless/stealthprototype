@@ -24,6 +24,10 @@ namespace StealthProto.EditorTools
         /// flashlights draw their crisp overlay on its walls too, so a guard on the stairs shows up. An unnamed user layer.</summary>
         internal const int StairLightLayer = 29;
 
+        /// <summary>Layer for things left out of the guards' NavMesh (they duck under them: the road boom
+        /// gates' arms). Still solid for the player. An unnamed user layer.</summary>
+        internal const int NavIgnoreLayer = 28;
+
         internal static void SetLayerRecursively(Transform t, int layer)
         {
             t.gameObject.layer = layer;

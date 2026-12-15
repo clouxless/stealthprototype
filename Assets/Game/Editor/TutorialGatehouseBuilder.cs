@@ -107,6 +107,7 @@ namespace StealthProto.EditorTools
             var surface = level.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.Children;
             surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.layerMask = ~(1 << G.NavIgnoreLayer); // guards duck under the road boom gates
             // Finer voxels so the 1.4-1.5 m stair lanes and the 1.5 m parapet gap stay walkable for guards.
             surface.overrideVoxelSize = true;
             surface.voxelSize = 0.08f;
@@ -542,6 +543,7 @@ namespace StealthProto.EditorTools
             (17.5f, 32.5f, 3.5f),
             (17.5f, 39.5f, 3.5f),
             (28f, 37.5f, 3.5f),
+            (29f, 22.5f, 2.5f),  // road's north edge, by the deck's south-east crates (planner v440)
         };
 
         static void BuildLamps(Transform parent)
@@ -562,8 +564,8 @@ namespace StealthProto.EditorTools
         /// <summary>
         /// Props from the road layout planner, exactly as placed: type, centre (x, z), yaw (degrees
         /// clockwise from the piece's long axis pointing east; front = east at yaw 0), stack height.
-        /// Source: the blank road layout planner, version 359, nudged apart where pieces overlapped
-        /// (v85; written back to the planner). See design/tutorial-gatehouse/road/road-layout-v3.json.
+        /// Source: the blank road layout planner, version 440 (v359 nudged apart where pieces
+        /// overlapped, written back, then edited). See design/tutorial-gatehouse/road/road-layout-v4.json.
         /// </summary>
         static readonly (string type, float x, float z, float yaw, int stack)[] LayoutProps =
         {
@@ -589,13 +591,13 @@ namespace StealthProto.EditorTools
             ("boomRoad", -23.5f, 11f, 270f, 1),
             ("boomRoad", -23.5f, 18.55f, 90f, 1),
             // West zigzag.
-            ("cab", -14.1f, 9.9f, 156f, 1),
+            ("cab", -14.1f, 9.9f, 177f, 1),
             ("trailer", -12f, 16f, 91f, 1),
             ("container20", -12f, 19.5f, 92f, 1),      // on the trailer
-            ("car", -7f, 11f, 221f, 1),
-            ("container20", -0.5f, 9.5f, 348f, 1),
+            ("car", -7.5f, 12f, 215f, 1),
+            ("container20", 0.5f, 10f, 352f, 1),
             ("humvee", -6.5f, 17.5f, 0f, 1),           // H1's
-            ("car", 2.5f, 20f, 82f, 1),
+            ("car", CarAX, CarAZ, 23f, 1),            // Car A: headlights on (planner), G1 and G2's eyes
             // North lanes, middle.
             ("container20", 32.5f, 21.5f, 0f, 1),
             ("container40", 20.5f, 19.3f, 334f, 1),
@@ -615,9 +617,14 @@ namespace StealthProto.EditorTools
             ("car", 15f, 22f, 351f, 1),
             ("crate", 13f, 26f, 0f, 1),
             ("container20", 22.5f, 25.5f, 300f, 1),
-            ("crate", 24.5f, 24.5f, 0f, 1),
-            ("crate", 27f, 25f, 0f, 1),
-            ("crate", 30f, 25.5f, 340f, 1),
+            ("crate", 25f, 25f, 0f, 1),
+            ("crate", 27f, 26.5f, 0f, 1),
+            ("crate", 30f, 26.5f, 352f, 1),
+            // Planner v440 additions: a container at the deck's east edge (P2 turns back short of it),
+            // and two crates on the road by L.
+            ("container20", 34.5f, 33.5f, 90f, 1),
+            ("crate", 11f, 8f, 0f, 1),
+            ("crate", 9.5f, 10f, 0f, 1),
         };
 
         /// <summary>Is (x, z) on the footprint of a trailer in LayoutProps? (Containers and crates there sit on its deck.)</summary>
@@ -637,6 +644,10 @@ namespace StealthProto.EditorTools
 
         /// <summary>Truck A (the planner's note): the cab whose headlights cover the gap between it and the south parapet.</summary>
         const float TruckAX = 20.6f, TruckAZ = 11.3f;
+
+        /// <summary>Car A (planner: headlights on): its beam covers "highlighted spot A" (12.5, 17), and it's G1 and G2's eyes.</summary>
+        const float CarAX = 2.5f, CarAZ = 20f;
+        static StealthLight carAHeadlights;
 
         /// <summary>R4's Humvee (he rides in its bed); its blocks don't shade his searchlight.</summary>
         const float R4HumveeX = 41.5f, R4HumveeZ = 19.5f;
@@ -674,6 +685,7 @@ namespace StealthProto.EditorTools
         {
             var lights = G.Group(root, "PH_RoadLayoutLights");
             truckAHeadlights = null;
+            carAHeadlights = null;
             r4Humvee = null;
             foreach (var (type, x, z, yaw, stack) in LayoutProps)
             {
@@ -689,6 +701,7 @@ namespace StealthProto.EditorTools
                     into.gameObject.AddComponent<NoClimbOnto>();
                     if (type == "trailer") into.gameObject.AddComponent<ConcealUnder>(); // hide underneath it
                 }
+                else if (type == "car") into = G.Group(parent, "PH_Car");
                 else if (type == "humvee")
                 {
                     into = G.Group(parent, "PH_Humvee");
@@ -697,12 +710,13 @@ namespace StealthProto.EditorTools
                 // Headlights as the planner draws them: a flat 34-degree sector on the floor, 14 m out,
                 // starting right at the front bumper (frontX). Inner part Lit, outer ring Dim.
                 // The vehicle's own blocks don't shade them.
-                void Headlights(string name, float frontX)
+                StealthLight Headlights(string name, float frontX)
                 {
                     Vector3 hlAt = c + rot * new Vector3(frontX + 0.02f, 1f, 0f);
                     var hlBeam = G.SpotLamp(lights, name, hlAt, hlAt + rot * new Vector3(12f, -1f, 0f), 34f, 14f).GetComponent<StealthLight>();
                     hlBeam.flatSector = true;
                     hlBeam.ignoreRoot = into;
+                    return hlBeam;
                 }
                 // A box in the piece's own frame: lx along its length (+ = front), lz across, y up from the deck.
                 void Part(string name, float lx0, float lx1, float y0, float y1, float lz0, float lz1)
@@ -714,7 +728,17 @@ namespace StealthProto.EditorTools
                 {
                     case "container40": Part("PH_Container40", -6.1f, 6.1f, 0f, 2.6f * stack, -1.22f, 1.22f); break;
                     case "container20": Part("PH_Container20", -3.05f, 3.05f, 0f, 2.6f * stack, -1.22f, 1.22f); break;
-                    case "car": Part("PH_Car", -1.9f, 1.9f, 0f, 1.6f, -1.3f, 1.3f); break;
+                    case "car":
+                        Part("PH_Car", -1.9f, 1.9f, 0f, 1.6f, -1.3f, 1.3f);
+                        // Cars' headlights are off unless the planner switches them on (only Car A).
+                        if (Mathf.Abs(x - CarAX) < 0.01f && Mathf.Abs(z - CarAZ) < 0.01f)
+                        {
+                            carAHeadlights = Headlights("PH_CarA_Headlights", 1.9f);
+                            // The whole wedge counts: anywhere in it, G1 and G2 spot you at once.
+                            carAHeadlights.litFraction = 1f;
+                            carAHeadlights.litRangeFraction = 1f;
+                        }
+                        break;
                     case "jersey": Part("PH_JerseyBarrier", -1.5f, 1.5f, 0f, 0.8f, -0.3f, 0.3f); break;
                     case "sandbag": Part("PH_Sandbags", -1.2f, 1.2f, 0f, 1f, -0.4f, 0.4f); break;
                     case "crate": Part("PH_Crate", -0.6f, 0.6f, 0f, 1.2f, -0.6f, 0.6f); break;
@@ -725,8 +749,10 @@ namespace StealthProto.EditorTools
                         break;
                     case "boomRoad":
                         // A road boom gate spanning one carriageway (7.3 m): post at one end, arm at about 1 m.
+                        // Guards duck under the arm (it's left out of the NavMesh); you crawl under it.
                         Part("PH_BoomPost", -3.65f, -3.25f, 0f, 1.1f, -0.2f, 0.2f);
                         Part("PH_BoomArm", -3.25f, 3.65f, 0.95f, 1.1f, -0.08f, 0.08f);
+                        G.SetLayerRecursively(into.GetChild(into.childCount - 1), G.NavIgnoreLayer);
                         break;
                     case "humvee":
                         // Two-door pickup: hood, cab, and an open bed at the back (floor 0.9 m, sides to 1.3 m).
@@ -907,25 +933,40 @@ namespace StealthProto.EditorTools
             // looking right at you coming up behind him): he goes 3 m further west and faces
             // south-south-west over the parapet, with the stair's exit behind him.
             shift.handoverPostRoute = G.Route(routes, "PH_Route_Shift_PostAfter", true, 3f, (D(11f, 8.2f), 200f));
+            // Planner v440: one shift change only. The guard going up doesn't stay by the stair's top:
+            // he walks west along the bottom (south side) of the road, under the boom gate, to the
+            // light wall's south end ("guard Z", (-29, 9)), and stands there facing east, sweeping 60.
+            shift.leaveWalk = G.RouteTimed(routes, "PH_Route_Shift_Leave", 0f,
+                (D(UpperTopX0 + LandingDepth * 0.5f, RoadZ0 + 1.2f), 270f, 0f),
+                (D(-8f, RoadZ0 + 1f), 270f, 0f),
+                (D(-29f, 9f), 90f, 4f));
+            shift.leaveFinal = G.Route(routes, "PH_Route_Z", true, 3f, (D(-29f, 9f), 90f));
+            shift.leaveSweepAngle = 30f;
+            shift.leaveSweepSpeed = Mathf.PI / 8f;
             shift.player = player;
             shift.startZone = new Bounds(new Vector3(11f, LedgeTop + 1.5f, (BlockFront + PierFace) * 0.5f), new Vector3(22f, 3f, LedgeDepth));
 
             // Respawn checkpoint at the road's entrance: on the bridge just north of the upper stair's
             // exit, facing east along the route. Respawning here, the ledge shift change is already
-            // over (S2 stands at the after-swap post further west, facing away; S1 at his spot) and
+            // over (S1 at guard Z's spot behind the light wall, S2 at the ledge's south edge) and
             // it's switched off. Clear of Truck A's beam (its Lit edge is 1.5 m west).
             var roadCheckpoint = new GameObject("PH_Checkpoint_RoadEntrance").AddComponent<Checkpoint>();
             roadCheckpoint.transform.position = new Vector3(UpperTopX0 + LandingDepth * 0.5f + 0.25f, DeckTop + 0.05f, RoadZ0 + 1.2f);
             roadCheckpoint.size = new Vector3(LandingDepth + 1f, 3f, 2f);
             roadCheckpoint.yaw = 90f;
-            roadCheckpoint.placeGuards = new[] { s2 };
-            roadCheckpoint.placeRoutes = new[] { shift.handoverPostRoute };
+            roadCheckpoint.placeGuards = new[] { s1, s2 };
+            roadCheckpoint.placeRoutes = new[] { shift.leaveFinal, shiftAfter };
+            roadCheckpoint.placeSweepAngles = new[] { shift.leaveSweepAngle, -1f };
             roadCheckpoint.disableOnRespawn = new Behaviour[] { shift };
 
             // Road guards from the blank road layout planner (v345), along the player's intended
             // route: east along the container corridor, back west down the median, behind L and L2,
             // through the west zigzag, onto the deck, and round the gatehouse to the chamber wall top.
-            Post("R1", D(-31f, 15f), 90f, 60f);                          // behind the west light wall
+            // Behind the west light wall (planner v440): three, each sweeping 60 degrees. A fourth spot
+            // (planner "guard Z", (-29, 9)) is where the shift-change guard from the ledge ends up.
+            Post("R1", D(-29f, 16f), 90f, 60f);
+            Post("R1b", D(-29f, 13.5f), 90f, 60f);
+            Post("R1c", D(-29f, 21f), 90f, 60f);
             Post("R4", HumveeBed(R4HumveeX, R4HumveeZ, 64f), 120f, 120f, 24f); // swivel searchlight, Humvee bed: a slow, even sweep (24 s side to side)
             GameObject.Find("PH_Guard_R4").GetComponent<GuardBrain>().evenSweep = true;
             GameObject.Find("PH_Guard_R4").GetComponent<GuardBrain>().mounted = true; // stays in the Humvee's bed
@@ -935,24 +976,31 @@ namespace StealthProto.EditorTools
             // the start of the route (point 1) to the west half (point 8).
             if (truckAHeadlights != null)
                 GameObject.Find("PH_Guard_T2").GetComponent<GuardVision>().searchlights = new[] { truckAHeadlights };
-            Post("H1", HumveeBed(-6.5f, 17.5f, 0f), 136f, 80f);          // in the zigzag Humvee's bed
+            Post("H1", HumveeBed(-6.5f, 17.5f, 0f), 149f, 130f);         // in the zigzag Humvee's bed
             GameObject.Find("PH_Guard_H1").GetComponent<GuardBrain>().mounted = true; // stays in the Humvee's bed
-            Post("G1", D(6.5f, 23f), 180f, 0f);                          // in front of the small box
-            Post("G2", D(9.5f, 23f), 180f, 0f);
+            Post("G1", D(6.5f, 23f), 180f, 0f);                          // in front of the small box (planner "Guard Y")
+            Post("G2", D(9.5f, 23f), 180f, 0f);                          // (planner "Guard X")
+            // Car A's headlights are G1 and G2's eyes: step into the beam round "highlighted spot A"
+            // (12.5, 17) and they spot you at once. Otherwise you could cut from point 7 to point 23.
+            if (carAHeadlights != null)
+                foreach (var id in new[] { "PH_Guard_G1", "PH_Guard_G2" })
+                    GameObject.Find(id).GetComponent<GuardVision>().searchlights = new[] { carAHeadlights };
             Post("G3", D(15.5f, 28f), 149f, 80f);                        // by the gatehouse door
             Post("G4", D(35f, 24f), 82f, 80f);                           // deck's south-east corner, facing the bank
             Post("B1", D(27f, 31f), 180f, 100f);                         // behind the boom gates
             // Patrols. N1: a short loop in the north lanes at the west end. P1: up and down the
             // strip between the gatehouse and the chamber edge (so you can't slip up it).
             Patrol("N1", D(0f, 21f), D(-5.5f, 20f), D(-10f, 21f), D(-5.5f, 21.5f));
-            Patrol("P1", D(2f, 43.5f), D(2f, 27f), D(0.8f, 27f), D(0.8f, 43.5f));
+            Patrol("P1", D(2f, 41f), D(2f, 26f), D(0.5f, 26f), D(0.5f, 41f));
+            // P3 (planner v440): a loop round the outbuilding's south and west sides.
+            Patrol("P3", D(33.5f, 44f), D(32.5f, 36.5f), D(23f, 36.5f), D(23f, 44f));
             // P2: east along the gatehouse's north side to the deck's east edge, where he stops and
             // looks out over the bank, swinging his head through 180 degrees; then back west.
             var p2 = G.RouteTimed(routes, "PH_Route_P2", 0f,
                 (D(18.5f, 34f), 90f, 0f),
-                (D(34.5f, 34f), 90f, 12f),   // the long look east
-                (D(34.5f, 35.5f), 270f, 0f),
-                (D(18.5f, 35.5f), 180f, 0f));
+                (D(32f, 34f), 90f, 12f),     // the long look east (short of the new container)
+                (D(30.5f, 35.5f), 270f, 0f),
+                (D(19.5f, 35.5f), 180f, 0f));
             G.BuildGuard("PH_Guard_P2", D(18.5f, 34f), 90f, p2, player);
             var p2Brain = GameObject.Find("PH_Guard_P2").GetComponent<GuardBrain>();
             p2Brain.sweepAngle = 90f;
