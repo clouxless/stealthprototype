@@ -38,7 +38,7 @@ namespace StealthProto
         GUIStyle label, marker, prompt, keys;
 
         /// <summary>Always on screen, debug or not.</summary>
-        const string KeyNote = "E: interact    V: first-person    C: crawl    Q: focus    F3: debug";
+        const string KeyNote = "E: interact    V: first-person    C: crawl    Shift: cover    Q: focus    F3: debug";
 
         void Start()
         {
