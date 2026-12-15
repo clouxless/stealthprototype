@@ -784,7 +784,10 @@ namespace StealthProto.EditorTools
             // about the speeds they had before (L 1.3 m/s, L2 1 m/s), half a lap out of step.
             // L's triangle: east of mid-ledge -> west -> north toward the upper stair's foot.
             // L2's triangle: off the lower stair's top -> north-east -> mid-ledge.
-            var swivelL = Swivel(lights, "PH_Swivel_L", new Vector3(8f, DeckTop, 7.6f), Ld(13.5f, -0.5f), Ld(11f, 4f), 12f, 0f, true, 3.2f, Ld(7.5f, 1f));
+            // L's loop also swings east over crate B and the strip along the upper stair (v77): to get
+            // from crate A to the stair you wait, clinging (Shift) to B's east face, in B's shadow,
+            // while the pool passes. 17.4 s a lap (the same 1.37 m/s as before).
+            var swivelL = Swivel(lights, "PH_Swivel_L", new Vector3(8f, DeckTop, 7.6f), Ld(13.5f, -0.5f), Ld(17.5f, 4.2f), 17.4f, 0f, true, 3.2f, Ld(7.5f, 1f), Ld(11f, 4f));
             var swivelL2 = Swivel(lights, "PH_Swivel_L2", new Vector3(3f, DeckTop, 7.8f), Ld(2f, -3.5f), Ld(7f, 0f), 18f, 0.5f, true, 3f, Ld(4.5f, 4f));
             GameObject.Find("PH_Guard_L").GetComponent<GuardVision>().searchlights = new[] { swivelL };
             GameObject.Find("PH_Guard_L2").GetComponent<GuardVision>().searchlights = new[] { swivelL2 };
@@ -806,7 +809,9 @@ namespace StealthProto.EditorTools
             // (v57), a 4.2 m pool (the Lit core it had before). The cone is set to that radius on
             // the floor and the range reaches past its rim. The south-east corner stays dark.
             const float lampPool = 4.2f, lampHeight = 3.4f;
-            Vector3 lampAt = new Vector3(15f, LedgeTop + lampHeight, -0.5f); // planner v155
+            // (14, -2), v77: moved 1.8 m south-west of the planner's spot so crate B's east face is dark
+            // (the place to wait for L's pool to pass); S1 is still in the pool.
+            Vector3 lampAt = new Vector3(14f, LedgeTop + lampHeight, -2f);
             var lamp = G.SpotLamp(lights, "PH_Lamp", lampAt, lampAt + Vector3.down, 2f * Mathf.Atan(lampPool / lampHeight) * Mathf.Rad2Deg,
                 1.3f * Mathf.Sqrt(lampPool * lampPool + lampHeight * lampHeight));
             var lampStealth = lamp.GetComponent<StealthLight>();

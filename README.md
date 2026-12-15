@@ -284,8 +284,9 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   held out past the parapet. He stands still and swivels it to follow its pool, a crisp circle
   that runs round a looped path over the ledge (triangles, from the landing planner) at an even
   speed, the two half a lap out of step. (The circle is cast by an unseen light straight above it,
-  so it stays round; the lamp in his hands just points at it: `HeldSearchlight`.) L's (3.2 m, 12 s
-  a lap): east of mid-ledge, west, then north toward the upper stair's foot. L2's (3 m, 18 s): off
+  so it stays round; the lamp in his hands just points at it: `HeldSearchlight`.) L's (3.2 m, 17.4 s
+  a lap): east of mid-ledge, west, north toward the upper stair's foot, then east over crate B and
+  the strip along the stair: wait for it clinging to B's east face, in B's shadow. L2's (3 m, 18 s): off
   the lower stair's top, north-east, then mid-ledge. (`StairWatch` is no longer used here.)
 - **Searchlight guns** (`SearchlightGun`): each ledge light carries its guard's gun. Get caught in
   the beam and it locks on: the guard swivels the light off its path to follow you at 3.8 m/s, and once he's
@@ -293,7 +294,7 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   second. With one hit point, that half second is your window: dash out of the beam or get
   something solid over you. Out of the beam for 0.6 s and it lets go and swings back
   to its path.
-- **Ledge lamp:** on a post at (15, -0.5), lighting S1: a 4.2 m pool, all Lit, no Dim ring.
+- **Ledge lamp:** on a post at (14, -2), lighting S1: a 4.2 m pool, all Lit, no Dim ring. Crate B's east face stays dark.
 - **Ledge crates** (landing planner, 1.2 m): two by the south-east corner; **A** (20, 2.5) and **B**
   (15.5, 3): from A you can creep west along the upper stair's south side in the dark, hide just
   north of B (it shades you from S1's flashlight), then step onto the stair. **C** (5.5, -2) and
