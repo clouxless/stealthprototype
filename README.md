@@ -349,7 +349,8 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   road itself has no lampposts now; the deck has five lamps and there's a work light at the median's
   west end.
 - **Trucks:** cabs, trailers and anything loaded on a trailer are `NoClimbOnto`: you can't clamber,
-  jump-clamber or catch an edge onto them, so you go round or crawl under, never over. A cab's
+  jump-clamber or catch an edge onto them, so you go round or crawl under, never over. Under a trailer, guards can't spot you, by eye or by
+  searchlight, unless they're already alert to you (`ConcealUnder`). A cab's
   chassis sits under a trailer's nose (0.95 m, below the 1.0 m deck underside), and a trailer leaves
   out a landing leg where a chassis is under it, so nothing clips.
 - **Headlights:** every Humvee and truck cab has them, matching the planner's cones exactly: a flat

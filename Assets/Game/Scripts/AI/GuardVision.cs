@@ -91,6 +91,8 @@ namespace StealthProto
 
         /// <summary>Set by the brain while searching: the guard checks higher layers too.</summary>
         public bool LookUp { get; set; }
+        /// <summary>Has this guard already spotted the player (alert)? Then hiding under a truck doesn't hide you from him.</summary>
+        public bool Engaged { get; set; }
         /// <summary>Widens the sight cone (alert).</summary>
         public float AngleMultiplier { get; set; } = 1f;
         public float EffectiveHalfAngle => halfAngle * AngleMultiplier;
@@ -156,6 +158,8 @@ namespace StealthProto
             if (blindZones != null)
                 foreach (var blind in blindZones)
                     if (blind.Contains(target.position)) return DetectRate.None;
+            // Under a trailer (ConcealUnder): unseen, unless he's already onto you.
+            if (!Engaged && ConcealUnder.Covers(target)) return DetectRate.None;
 
             // A searchlight on the player is the guard's eyes: Instant, wherever the guard is looking.
             if (searchlights != null && targetExposure != null)

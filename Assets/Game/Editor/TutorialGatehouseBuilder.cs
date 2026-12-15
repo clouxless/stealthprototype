@@ -672,6 +672,7 @@ namespace StealthProto.EditorTools
                 {
                     into = G.Group(parent, type == "cab" ? "PH_Truck_Cab" : type == "trailer" ? "PH_Truck_Trailer" : "PH_Truck_Load");
                     into.gameObject.AddComponent<NoClimbOnto>();
+                    if (type == "trailer") into.gameObject.AddComponent<ConcealUnder>(); // hide underneath it
                 }
                 else if (type == "humvee")
                 {

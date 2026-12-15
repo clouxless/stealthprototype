@@ -359,6 +359,7 @@ namespace StealthProto
             if (dt <= 0f) return;
 
             vision.AngleMultiplier = State == GuardState.Alert ? 1.35f : 1f;
+            vision.Engaged = State == GuardState.Alert;
             if (lookUpTimer > 0f) lookUpTimer -= dt;
             vision.LookUp = IsSearching || lookUpTimer > 0f;
             vision.Tick();
