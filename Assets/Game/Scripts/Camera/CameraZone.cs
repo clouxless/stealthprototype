@@ -42,6 +42,10 @@ namespace StealthProto
         public bool railFollow;
         public Vector3 railPoint;
         public float holdUntilZ = float.NegativeInfinity;
+        [Tooltip("South of this z the shot follows again (e.g. out onto the dolphins), easing over southBlend metres into centring on the player (rail z = player z + southCentreOffset).")]
+        public float followSouthOfZ = float.NegativeInfinity;
+        public float southBlend = 4f;
+        public float southCentreOffset;
 
         [Header("Look at")]
         [Tooltip("Look offsets are from the player's feet; otherwise world positions.")]
@@ -90,7 +94,16 @@ namespace StealthProto
         /// <summary>The shot for a player at this position.</summary>
         public void Evaluate(Vector3 player, out Vector3 eye, out Quaternion rotation, out float fov)
         {
-            if (railFollow) player = new Vector3(railPoint.x, railPoint.y, Mathf.Max(player.z, holdUntilZ));
+            if (railFollow)
+            {
+                float z = Mathf.Max(player.z, holdUntilZ);
+                if (player.z < followSouthOfZ)
+                {
+                    float t = Mathf.Clamp01((followSouthOfZ - player.z) / Mathf.Max(0.01f, southBlend));
+                    z = Mathf.Lerp(holdUntilZ, player.z + southCentreOffset, t);
+                }
+                player = new Vector3(railPoint.x, railPoint.y, z);
+            }
             float t = Progress(player);
             Vector3 e = Vector3.Lerp(eyeStart, eyeEnd, t);
             Vector3 l = Vector3.Lerp(lookStart, lookEnd, t);

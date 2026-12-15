@@ -904,12 +904,18 @@ namespace StealthProto.EditorTools
             opening.railFollow = true;
             opening.railPoint = new Vector3(1.5f, WallTop, 0f);
             opening.holdUntilZ = -116.5f; // the spawn
-            // Straight down (north at the top of the screen), 13.3 m up with a 60 degree lens (about
-            // twice as close as v67-v68, which was too far out): the frame spans 7.7 m each way from
-            // its centre, which is 3.1 m north of you, so you sit in the bottom third. The look point
-            // is nudged 5 cm north so "up" stays north.
-            opening.eyeStart = opening.eyeEnd = new Vector3(0f, 13.3f, 3.1f);
-            opening.lookStart = opening.lookEnd = new Vector3(0f, 0f, 3.15f);
+            // Straight down (north at the top of the screen), 16.9 m up with a 60 degree lens: the
+            // frame spans 9.75 m each way from its centre, which is 2.4 m north of you, so you're a
+            // little below the middle and the bottom edge is 7.35 m behind you: just past the first
+            // dolphin's near edge (7.1 m), so it's barely in frame. The look point is nudged 5 cm
+            // north so "up" stays north.
+            opening.eyeStart = opening.eyeEnd = new Vector3(0f, 16.9f, 2.4f);
+            opening.lookStart = opening.lookEnd = new Vector3(0f, 0f, 2.45f);
+            // Off the tip of the wall (z -120) toward the dolphins it follows you again, easing over
+            // 4 m into keeping you in the middle of the frame, so a dash-jump out stays in shot.
+            opening.followSouthOfZ = -120f;
+            opening.southBlend = 4f;
+            opening.southCentreOffset = -2.4f;
             opening.fovStart = opening.fovEnd = 60f;
             opening.fixedControls = true;
             opening.controlYaw = 0f;

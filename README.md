@@ -247,7 +247,7 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
 - **Dolphins:** dash off the tip to jump out to them: gaps of 3.6, 3.2 and 3.2 m, then 4.2 m to
   the last one, where a short jump ends in a ledge catch. A placeholder item marker sits on the
   last one.
-- **Cameras along the wall:** the level opens (no zoom) on a full top-down view, north at the top, 13 m up, with you in the bottom third of the frame. It holds still until you walk north, then follows you up the wall the same way until the dam view. About 22 m in, the camera swoops round to
+- **Cameras along the wall:** the level opens (no zoom) on a full top-down view, north at the top, 17 m up, with you a little below the middle and the first dolphin barely in frame at the bottom edge. Head out onto the dolphins and it follows you there, keeping you centred. It holds still until you walk north, then follows you up the wall the same way until the dam view. About 22 m in, the camera swoops round to
   your right for a view over the river (where the dam will go) for 34 m. From there to the end
   of the wall it's one over-the-shoulder shot looking up the wall at the lock head: it starts a
   little high and wide behind your right shoulder and slowly pushes in tight as you near the
