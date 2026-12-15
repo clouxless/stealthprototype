@@ -910,6 +910,18 @@ namespace StealthProto.EditorTools
             shift.player = player;
             shift.startZone = new Bounds(new Vector3(11f, LedgeTop + 1.5f, (BlockFront + PierFace) * 0.5f), new Vector3(22f, 3f, LedgeDepth));
 
+            // Respawn checkpoint at the road's entrance: on the bridge just north of the upper stair's
+            // exit, facing east along the route. Respawning here, the ledge shift change is already
+            // over (S2 stands at the after-swap post further west, facing away; S1 at his spot) and
+            // it's switched off. Clear of Truck A's beam (its Lit edge is 1.5 m west).
+            var roadCheckpoint = new GameObject("PH_Checkpoint_RoadEntrance").AddComponent<Checkpoint>();
+            roadCheckpoint.transform.position = new Vector3(UpperTopX0 + LandingDepth * 0.5f + 0.25f, DeckTop + 0.05f, RoadZ0 + 1.2f);
+            roadCheckpoint.size = new Vector3(LandingDepth + 1f, 3f, 2f);
+            roadCheckpoint.yaw = 90f;
+            roadCheckpoint.placeGuards = new[] { s2 };
+            roadCheckpoint.placeRoutes = new[] { shift.handoverPostRoute };
+            roadCheckpoint.disableOnRespawn = new Behaviour[] { shift };
+
             // Road guards from the blank road layout planner (v345), along the player's intended
             // route: east along the container corridor, back west down the median, behind L and L2,
             // through the west zigzag, onto the deck, and round the gatehouse to the chamber wall top.

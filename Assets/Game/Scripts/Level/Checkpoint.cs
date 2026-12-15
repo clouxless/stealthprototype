@@ -16,6 +16,11 @@ namespace StealthProto
         public float yaw;
         [Tooltip("Scripted beats already behind you when you're here: skipped on respawn.")]
         public PatrolOnCue[] skipCues;
+        [Tooltip("On respawn here, these guards start at the first point of the matching route in placeRoutes, on that route (e.g. the ledge shift change already done).")]
+        public GuardBrain[] placeGuards;
+        public PatrolRoute[] placeRoutes;
+        [Tooltip("On respawn here, these are switched off (e.g. a shift change that's already behind you).")]
+        public Behaviour[] disableOnRespawn;
 
         static string savedScene, savedName;
 
@@ -46,6 +51,20 @@ namespace StealthProto
             if (skipCues != null)
                 foreach (var cue in skipCues)
                     if (cue != null) cue.SkipToEnd();
+            if (disableOnRespawn != null)
+                foreach (var b in disableOnRespawn)
+                    if (b != null) b.enabled = false;
+            if (placeGuards != null && placeRoutes != null)
+                for (int i = 0; i < placeGuards.Length && i < placeRoutes.Length; i++)
+                {
+                    var guard = placeGuards[i];
+                    var route = placeRoutes[i];
+                    if (guard == null || route == null || route.Count == 0) continue;
+                    // Before the guard's Start: his agent binds where he's put and he takes up the route.
+                    Transform at = route.GetPoint(0);
+                    guard.transform.SetPositionAndRotation(at.position, at.rotation);
+                    guard.route = route;
+                }
         }
 
         void Update()

@@ -261,6 +261,9 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   there (its east side), facing the ledge, with W already on his beat (`Checkpoint`,
   `PatrolOnCue.SkipToEnd`). W is moved before any guard's first look, so he can't spot you as you
   appear. It lasts until you stop play mode or beat the level (then you start from the very beginning).
+  A second checkpoint at the road's entrance (on the bridge just north of the upper stair's exit):
+  respawning there, the ledge shift change is already over and switched off, with S2 at his
+  after-swap post facing away. The last checkpoint you reached is the one you restart at.
 - **Dolphins:** dash off the tip to jump out to them: gaps of 3.6, 3.2 and 3.2 m, then 4.2 m to
   the last one, where a short jump ends in a ledge catch. A placeholder item marker sits on the
   last one.
