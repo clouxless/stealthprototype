@@ -134,7 +134,8 @@ While hanging: the stick shimmies along the edge, E climbs up, Space or C lets g
 - **Knocking (luring).** In cover, hold LMB (X) to show the knock's reach on the floor: a 16 m
   circle with any sealed-off spaces cut out. Release to knock; let go of Shift first to cancel.
   Every guard who hears it stops and turns to it with a "?" for a second (`hearNoticeTime`),
-  then walks to it by the shortest path, does the same look-around and goes back. A second
+  then walks to it by the shortest path, looks round there for 6 s (`lureLookAroundTime`, twice
+  the usual 3 s) and goes back. A second
   knock while he's investigating gets the same pause before he heads to the new spot. In a vent or a floor grate the same hold-and-release works without Shift (moving
   cancels it).
 - **How noise travels.** Every noise is a straight-line circle of its radius. A guard inside

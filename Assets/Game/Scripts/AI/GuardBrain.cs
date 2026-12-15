@@ -71,6 +71,8 @@ namespace StealthProto
 
         [Header("Investigate and hunt (seconds / metres)")]
         public float lookAroundTime = 3f;
+        [Tooltip("How long he lingers looking round where he was lured by a noise (a knock or a thrown sound).")]
+        public float lureLookAroundTime = 6f;
         public float loseSightTime = 1.2f;
         public float searchPointLookTime = 2.2f;
         [Tooltip("Second search point: this far past the last known position, in the direction of the chase.")]
@@ -515,6 +517,7 @@ namespace StealthProto
         void EnterSuspicious(Vector3 point, bool heard = false)
         {
             investigatePoint = point;
+            lured = heard;
             if (State == GuardState.Suspicious && heard)
             {
                 // A new noise: the same short "?" pause to notice it, then walk to it.
@@ -544,6 +547,7 @@ namespace StealthProto
         }
 
         float reactDuration;
+        bool lured; // this investigation was started by a noise: linger longer at it
 
         void TickSuspicious(float dt)
         {
@@ -573,7 +577,7 @@ namespace StealthProto
                     break;
 
                 case SuspiciousPhase.Look:
-                    if (phaseTimer >= lookAroundTime)
+                    if (phaseTimer >= (lured ? lureLookAroundTime : lookAroundTime))
                     {
                         Awareness = Mathf.Min(Awareness, suspiciousThreshold * 0.5f);
                         ReturnToPatrol();
