@@ -1,4 +1,3 @@
-using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -39,15 +38,11 @@ namespace StealthProto
             if (cc != null) cc.enabled = false;
             player.SetPositionAndRotation(transform.position, Quaternion.Euler(0f, yaw, 0f));
             if (cc != null) cc.enabled = true;
-            StartCoroutine(SkipBeats());
-        }
-
-        IEnumerator SkipBeats()
-        {
-            yield return null; // after the guards' Start (NavMesh bound, first route set)
-            if (skipCues == null) yield break;
-            foreach (var cue in skipCues)
-                if (cue != null) cue.SkipToEnd();
+            // Skip the beats now, before any guard's Start or first look: a guard still at his old
+            // post (W, right by the stair top) would spot you in the first frame.
+            if (skipCues != null)
+                foreach (var cue in skipCues)
+                    if (cue != null) cue.SkipToEnd();
         }
 
         void Update()

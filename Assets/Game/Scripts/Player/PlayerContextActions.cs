@@ -367,6 +367,7 @@ namespace StealthProto
             float probeLength = clamberMaxHeight + 0.3f - minClimbHeight;
             if (!Occlusion.Raycast(probe, Vector3.down, probeLength, transform, null, out RaycastHit top)) return false;
             if (top.normal.y < 0.7f) return false;
+            if (NoClamber.Onto(top.collider) || NoClamber.Onto(wall.collider)) return false; // not up onto this
             if (NoClamber.Under(origin, transform)) return false; // standing on the stairs: no clambering off them
             float height = top.point.y - origin.y;
             if (height < minClimbHeight || height > clamberMaxHeight) return false;
@@ -728,6 +729,7 @@ namespace StealthProto
                 Vector3 p = origin + d * landDistance;
                 if (!GroundAt(p, origin.y, out RaycastHit hit) || Mathf.Abs(hit.point.y - topY) > 0.3f) continue;
                 if (dy > 0.3f && NoClamber.Under(origin, transform)) continue; // no jump-clambering up off the stairs
+                if (NoClamber.Onto(hit.collider)) continue; // can't land up on this
                 Vector3 land = hit.point;
                 if (!BodyFits(land)) continue;
                 // A clear flight: nothing solid between chest height here and over the landing.
@@ -753,6 +755,7 @@ namespace StealthProto
             Vector3 from = new Vector3(origin.x, topY - 0.12f, origin.z) + d * (edgeDistance - 0.8f);
             if (!Occlusion.Raycast(from, d, 1.2f, transform, null, out RaycastHit face)) return false;
             if (Mathf.Abs(face.normal.y) > 0.3f) return false;
+            if (NoClamber.Onto(face.collider)) return false; // can't catch this edge
             if (NoClamber.Under(origin, transform)) return false; // no jumping up to an edge from the stairs
             Vector3 normal = face.normal;
             normal.y = 0f;

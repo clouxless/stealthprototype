@@ -249,8 +249,9 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
 - **Cover prompt:** until you've taken cover once (this play session), standing next to anything you
   could cling to shows "Press Shift to enter cover" (`PlayerCover.CoverLearned`).
 - **Checkpoint:** reach the lower stair's top landing and from then on going down restarts you
-  there, facing the ledge, with W already on his beat (`Checkpoint`, `PatrolOnCue.SkipToEnd`). It
-  lasts until you stop play mode.
+  there (its east side), facing the ledge, with W already on his beat (`Checkpoint`,
+  `PatrolOnCue.SkipToEnd`). W is moved before any guard's first look, so he can't spot you as you
+  appear. It lasts until you stop play mode.
 - **Dolphins:** dash off the tip to jump out to them: gaps of 3.6, 3.2 and 3.2 m, then 4.2 m to
   the last one, where a short jump ends in a ledge catch. A placeholder item marker sits on the
   last one.
@@ -324,8 +325,9 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   the lanes.
 - **Bridge:** a 15.6 m, four-lane road (3.9 m lanes) from x -40 to 66, over chamber 1 (centre x -17), the pier, and the
   east bank. Both ends are walled off past the climb limit.
-- **Road layout (v83):** built exactly from the blank road layout planner, version 345
-  (`design/tutorial-gatehouse/road/road-layout-v2.json` in the project files; `LayoutProps`,
+- **Road layout (v85):** built from the blank road layout planner, version 359, with overlapping
+  pieces nudged apart (written back to the planner; `design/tutorial-gatehouse/road/road-layout-v3.json`
+  in the project files; `LayoutProps`,
   `LayoutLamps` and the road guards in the builder). It's laid out round one intended route: from
   the top of the upper stairs east along the south parapet in a corridor behind two 40 ft containers,
   back west down the median, west behind L and L2 (a truck screens you from the north), through a
@@ -341,8 +343,15 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   edge. Containers and crates placed on a trailer sit on its deck (you can still crawl under). The
   road itself has no lampposts now; the deck has five lamps and there's a work light at the median's
   west end.
+- **Trucks:** cabs, trailers and anything loaded on a trailer are `NoClimbOnto`: you can't clamber,
+  jump-clamber or catch an edge onto them, so you go round or crawl under, never over. A cab's
+  chassis sits under a trailer's nose (0.95 m, below the 1.0 m deck underside), and a trailer leaves
+  out a landing leg where a chassis is under it, so nothing clips.
+- **Truck A** (the diagonal cab south of the east trailer) has headlights: one wide, all-Lit beam
+  that fills the gap between its front and the south parapet. It's T2's searchlight: cross it and
+  T2 spots you at once, so you can't walk straight from the start of the route to the west half.
 - **Vehicle sizes:** 40/20 ft containers 12.2/6.1 x 2.44 x 2.6 m; truck cab 6.2 x 2.5 m (3.2 m cab,
-  1.2 m chassis); flatbed trailer 12.5 x 2.5 m, deck 1.0-1.4 m up; Humvee 4.9 x 2.2 m, a two-door pickup (cab 1.9 m, open bed with its floor at 0.9 m); car
+  0.95 m chassis); flatbed trailer 12.5 x 2.5 m, deck 1.0-1.4 m up; Humvee 4.9 x 2.2 m, a two-door pickup (cab 1.9 m, open bed with its floor at 0.9 m); car
   3.8 x 2.6 x 1.6 m; jersey barrier 3 x 0.6 x 0.8 m; boom gate arm at about 1 m.
 - **Pier deck:** the gatehouse (15 x 13 m) against the chamber edge, a small box between it and
   the bridge, open deck to the east and an outbuilding further north.

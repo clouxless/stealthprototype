@@ -154,8 +154,19 @@ namespace StealthProto
             {
                 Vector3 at = thenRoute != null ? to.GetPoint(0).position : to.GetPoint(to.Count - 1).position;
                 var agent = guard.GetComponent<NavMeshAgent>();
-                if (agent != null && agent.enabled && NavMesh.SamplePosition(at, out NavMeshHit hit, 2f, NavMesh.AllAreas)) agent.Warp(hit.position);
-                guard.AssignRoute(to);
+                if (agent != null && agent.enabled)
+                {
+                    if (NavMesh.SamplePosition(at, out NavMeshHit hit, 2f, NavMesh.AllAreas)) agent.Warp(hit.position);
+                    guard.AssignRoute(to);
+                }
+                else
+                {
+                    // Before the guard's Start (a respawn, from Checkpoint.Awake): just put him there
+                    // with the new route. Start binds his agent where he stands and sets off along it,
+                    // so he never stands at his old post for even a frame.
+                    guard.transform.position = at;
+                    guard.route = to;
+                }
             }
             DropZone();
             Finish();
