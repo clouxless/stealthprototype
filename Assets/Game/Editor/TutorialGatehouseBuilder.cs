@@ -485,13 +485,24 @@ namespace StealthProto.EditorTools
         /// The pier deck north of the bridge (x 0..36, z 22.6..46.6): the gatehouse against the chamber edge,
         /// a small box between it and the bridge, open deck to the east, and an outbuilding further north.
         /// </summary>
+        /// <summary>The chamber wall top running north off the deck's north-west corner: x 0..8, to z 53.</summary>
+        const float WallTopX1 = 8f, WallTopZ1 = 53f;
+
         static void BuildPierDeck(Transform parent)
         {
             // Edges: a railed strip along the chamber (west), parapets east and north.
             const float s = DeckShift;
             RailZ(parent, 20f + s, 44f + s, 0.3f, DeckTop);
             RailZ(parent, 20f + s, 44f + s, 36f - ParapetThick * 0.5f, DeckTop, ParapetThick);
-            RailX(parent, 0f, 36f, 44f + s - ParapetThick * 0.5f, DeckTop, ParapetThick);
+            RailX(parent, WallTopX1, 36f, 44f + s - ParapetThick * 0.5f, DeckTop, ParapetThick);
+
+            // North-west corner: the chamber wall top carries on north along chamber 1 to the next
+            // lock head (photos 29, 08). Here it's a short stub ending at a tall wall past the climb
+            // limit; the level's goal is on it (BuildGoal).
+            Box(parent, "PH_ChamberWallTop", 0f, WallTopX1, Base, DeckTop, 44f + s, WallTopZ1);
+            RailZ(parent, 44f + s, WallTopZ1, 0.3f, DeckTop);
+            RailZ(parent, 44f + s - ParapetThick, WallTopZ1, WallTopX1 + ParapetThick * 0.5f, DeckTop, ParapetThick);
+            Box(parent, "PH_WallTopEnd", 0f, WallTopX1 + ParapetThick, DeckTop, DeckTop + 8f, WallTopZ1, WallTopZ1 + 1f);
 
             // Gatehouse: 15 x 13 m, 4 m tall. Door on its south face (x 13..15.5).
             var gatehouse = Box(parent, "PH_Gatehouse", 2.5f, 17.5f, DeckTop, DeckTop + 4f, 26f + s, 39f + s);
@@ -504,31 +515,28 @@ namespace StealthProto.EditorTools
         }
 
         /// <summary>
-        /// Lamps from the road layout planner (design/tutorial-gatehouse/road/road-layout-v1.json):
-        /// lampposts 5 m up on the road, 4 m up on the pier deck.
+        /// Lamps from the road layout planner (blank planner, v345): (x, z, pool radius). Lampposts
+        /// 5 m up on the road, 4 m up on the pier deck; the cone is set so the pool on the floor has
+        /// that radius (Lit core, Dim outer ring, as the planner draws it).
         /// </summary>
-        static readonly (float x, float z)[] LayoutLamps =
+        static readonly (float x, float z, float r)[] LayoutLamps =
         {
-            (-18f, 7.8f),
-            (-18f, 21.8f),
-            (-3f, 8f),
-            (-3f, 21.6f),
-            (1.3f, 43.6f),
-            (13.5f, 8f),
-            (13.5f, 21.5f),
-            (29.5f, 21.6f),
-            (45.5f, 21.6f),
-            (29.5f, 8f),
-            (45.5f, 8f),
+            (24f, 17f, 3f),      // work light at the median's west end
+            (18f, 26f, 3.5f),
+            (14f, 28.5f, 2.5f),  // over the gatehouse door
+            (17.5f, 32.5f, 3.5f),
+            (17.5f, 39.5f, 3.5f),
+            (28f, 37.5f, 3.5f),
         };
 
         static void BuildLamps(Transform parent)
         {
-            foreach (var (x, z) in LayoutLamps)
+            foreach (var (x, z, r) in LayoutLamps)
             {
                 bool road = z <= RoadZ1;
                 float h = road ? 5f : 4f;
-                G.Lamp(parent, new Vector3(x, DeckTop + h, z), road ? 7f : 5.5f);
+                float angle = 2f * Mathf.Atan(r / h) * Mathf.Rad2Deg;
+                G.SpotLamp(parent, "PH_Lamp", new Vector3(x, DeckTop + h, z), new Vector3(x, DeckTop, z), angle, 1.3f * Mathf.Sqrt(r * r + h * h));
                 G.Visual(PrimitiveType.Cylinder, parent, "PH_LampPost",
                     new Vector3(x, DeckTop + h * 0.5f, z), new Vector3(0.15f, h * 0.5f, 0.15f), G.gridMat);
             }
@@ -539,39 +547,76 @@ namespace StealthProto.EditorTools
         /// <summary>
         /// Props from the road layout planner, exactly as placed: type, centre (x, z), yaw (degrees
         /// clockwise from the piece's long axis pointing east; front = east at yaw 0), stack height.
-        /// Source: design/tutorial-gatehouse/road/road-layout-v1.json (planner version 401).
+        /// Source: the blank road layout planner, version 345 (design/tutorial-gatehouse/road/road-layout-v2.json).
         /// </summary>
         static readonly (string type, float x, float z, float yaw, int stack)[] LayoutProps =
         {
-            ("humvee", -25f, 11.5f, 0f, 1),
-            ("humvee", -25f, 18.5f, 0f, 1),
-            ("container40", 50.5f, 17f, 47f, 1),
-            ("container20", 53.5f, 10f, 326f, 1),
-            ("cab", 40.5f, 8.5f, 180f, 1),
-            ("trailer", 43.5f, 14f, 105f, 1),
-            ("boom", 32.5f, 29f, 0f, 1),
-            ("boom", 21f, 29f, 0f, 1),
-            ("boom", 26.5f, 29f, 0f, 1),
-            ("jersey", -10.5f, 19.5f, 270f, 1),
-            ("jersey", -10.5f, 16f, 270f, 1),
-            ("jersey", -10.5f, 12.5f, 270f, 1),
-            ("jersey", -10.5f, 9f, 270f, 1),
-            ("container40", 18f, 14.5f, 105f, 1),
-            ("container20", 24f, 14f, 330f, 1),
-            ("humvee", 37.5f, 12.5f, 217f, 1),
-            ("car", 40.5f, 19f, 42f, 1),
-            ("crate", 25.5f, 19.5f, 0f, 1),
-            ("crate", 23.5f, 20f, 0f, 1),
-            ("crate", 26.5f, 17.5f, 0f, 1),
-            ("humvee", 30f, 33f, 132f, 1),
-            ("car", 23f, 22.5f, 2f, 1),
-            ("car", 32f, 19.5f, 19f, 1),
-            ("container40", 59f, 13.5f, 273f, 1),
-            ("container20", 54.5f, 19.5f, 337f, 1),
-            ("container40", 63f, 16f, 74f, 1),
-            ("trailer", 6f, 12.5f, 197f, 1),
-            ("cab", -0.5f, 12.5f, 136f, 1),
+            // Boom gates across the deck, north of the gatehouse front.
+            ("boom", 33f, 30f, 0f, 1),
+            ("boom", 20.5f, 30f, 180f, 1),
+            ("boom", 26.8f, 30f, 0f, 1),
+            // South lanes, east half: the container corridor along the parapet.
+            ("container40", 29f, 11f, 13f, 1),
+            ("container40", 41.5f, 11f, 350f, 1),
+            ("humvee", 41.5f, 19.5f, 64f, 1),          // R4's
+            // Trucks: west one just north of L and L2 (a 20 ft container on its trailer), east one diagonal.
+            ("trailer", 1.5f, 13.5f, 0f, 1),
+            ("cab", 8.5f, 13.5f, 0f, 1),
+            ("container20", 0.5f, 13.5f, 0f, 1),       // on the trailer
+            ("cab", 19.5f, 11.5f, 154f, 1),
+            ("trailer", 16f, 14.5f, 18f, 1),
+            // West light wall: two Humvees behind a line of jersey barriers.
+            ("humvee", -29f, 11.5f, 0f, 1),
+            ("humvee", -29f, 18.5f, 0f, 1),
+            ("jersey", -23.5f, 20.5f, 270f, 1),
+            ("jersey", -23.5f, 17f, 90f, 1),
+            ("jersey", -23.5f, 13.5f, 90f, 1),
+            ("jersey", -23.5f, 10f, 90f, 1),
+            // West zigzag.
+            ("cab", -14f, 10f, 156f, 1),
+            ("trailer", -12f, 16f, 91f, 1),
+            ("container20", -12f, 19.5f, 92f, 1),      // on the trailer
+            ("car", -7f, 11f, 221f, 1),
+            ("container20", -0.5f, 9.5f, 348f, 1),
+            ("humvee", -5.5f, 16.5f, 0f, 1),           // H1's
+            ("car", 2.5f, 20f, 82f, 1),
+            // North lanes, middle.
+            ("container20", 32.5f, 21.5f, 0f, 1),
+            ("container40", 20.5f, 19f, 334f, 1),
+            ("jersey", 27.5f, 20.5f, 0f, 1),
+            ("container20", 38f, 17f, 70f, 1),
+            ("car", 47.5f, 17.5f, 282f, 1),
+            // East end: container yard.
+            ("container20", 50.5f, 11.5f, 48f, 1),
+            ("container20", 52f, 19f, 66f, 1),
+            ("container40", 59f, 13.5f, 297f, 1),
+            ("container20", 57f, 19.5f, 39f, 1),
+            ("container40", 64.5f, 16f, 88f, 1),
+            // Pier deck, front: crates in the north-west corner, a car, crates and a container
+            // along the boom-gate approach.
+            ("crate", 0.5f, 23.5f, 0f, 1),
+            ("crate", 1.5f, 24.5f, 0f, 1),
+            ("car", 15f, 22f, 351f, 1),
+            ("crate", 13f, 26f, 0f, 1),
+            ("container20", 22.5f, 25.5f, 300f, 1),
+            ("crate", 24.5f, 24.5f, 0f, 1),
+            ("crate", 27f, 25f, 0f, 1),
+            ("crate", 30f, 25.5f, 340f, 1),
         };
+
+        /// <summary>Is (x, z) on the footprint of a trailer in LayoutProps? (Containers and crates there sit on its deck.)</summary>
+        static bool OnTrailer(float x, float z)
+        {
+            foreach (var (type, tx, tz, yaw, _) in LayoutProps)
+            {
+                if (type != "trailer") continue;
+                Vector3 local = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f)) * new Vector3(x - tx, 0f, z - tz);
+                if (Mathf.Abs(local.x) <= 6.25f && Mathf.Abs(local.z) <= 1.25f) return true;
+            }
+            return false;
+        }
+
+        const float TrailerDeckTop = 1.4f;
 
         const float HumveeBedFloor = 0.9f;
 
@@ -589,7 +634,9 @@ namespace StealthProto.EditorTools
             foreach (var (type, x, z, yaw, stack) in LayoutProps)
             {
                 Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
-                Vector3 c = new Vector3(x, DeckTop, z);
+                // Containers and crates placed on a trailer sit on its deck (the planner's rule).
+                bool raised = (type.StartsWith("container") || type == "crate") && OnTrailer(x, z);
+                Vector3 c = new Vector3(x, DeckTop + (raised ? TrailerDeckTop : 0f), z);
                 // A box in the piece's own frame: lx along its length (+ = front), lz across, y up from the deck.
                 void Part(string name, float lx0, float lx1, float y0, float y1, float lz0, float lz1)
                 {
@@ -769,21 +816,54 @@ namespace StealthProto.EditorTools
             shift.player = player;
             shift.startZone = new Bounds(new Vector3(11f, LedgeTop + 1.5f, (BlockFront + PierFace) * 0.5f), new Vector3(22f, 3f, LedgeDepth));
 
-            // Road guards from the layout planner (road-layout-v1.json). R1-R3 hold the jersey-barrier
-            // line at the west end, facing east. R4 stands in the back of the mid-road Humvee, swivelling. G1-G3 watch the
-            // gatehouse and the boom gates; G4 stands still by the gatehouse's east side.
-            Post("R1", D(-13.5f, 9.5f), 90f, 0f);
-            Post("R2", D(-13.5f, 13.5f), 90f, 0f);
-            Post("R3", D(-13.5f, 17f), 90f, 0f);
-            Post("R4", HumveeBed(37.5f, 12.5f, 217f), 275f, 120f); // in the back of the mid-road Humvee
-            Post("G1", D(4.5f, 24.5f), 240f, 115f);
-            Post("G2", D(4.5f, 26.5f), 255f, 90f);
-            Post("G3", D(32.5f, 30f), 180f, 80f);
-            Post("G4", D(18.5f, 26f), 90f, 0f);
-            // Patrols: T1 loops round the wrecked truck and the first container; T2 walks the north
-            // edge of the road from the west end to the gatehouse and back.
-            Patrol("T1", D(14.5f, 9f), D(17.5f, 20f), D(10.5f, 17.5f), D(14.5f, 8.5f));
-            Patrol("T2", D(-30f, 21.5f), D(9.5f, 21.5f), D(16f, 27f), D(18f, 24.5f), D(10f, 20f), D(-3f, 21.5f));
+            // Road guards from the blank road layout planner (v345), along the player's intended
+            // route: east along the container corridor, back west down the median, behind L and L2,
+            // through the west zigzag, onto the deck, and round the gatehouse to the chamber wall top.
+            Post("R1", D(-31f, 15f), 90f, 60f);                          // behind the west light wall
+            Post("R4", HumveeBed(41.5f, 19.5f, 64f), 120f, 120f);        // swivel searchlight, Humvee bed
+            Post("T2", D(30f, 19.5f), 206f, 180f);                       // north lanes, sweeping half round
+            Post("H1", HumveeBed(-5.5f, 16.5f, 0f), 136f, 80f);          // in the zigzag Humvee's bed
+            Post("G1", D(6.5f, 23f), 180f, 0f);                          // in front of the small box
+            Post("G2", D(9.5f, 23f), 180f, 0f);
+            Post("G3", D(15.5f, 28f), 149f, 80f);                        // by the gatehouse door
+            Post("G4", D(35f, 24f), 82f, 80f);                           // deck's south-east corner, facing the bank
+            Post("B1", D(27f, 31f), 180f, 100f);                         // behind the boom gates
+            // Patrols. N1: a short loop in the north lanes at the west end. P1: up and down the
+            // strip between the gatehouse and the chamber edge (so you can't slip up it).
+            Patrol("N1", D(0f, 21f), D(-5.5f, 20f), D(-10f, 21f), D(-5.5f, 21.5f));
+            Patrol("P1", D(2f, 43.5f), D(2f, 27f), D(0.8f, 27f), D(0.8f, 43.5f));
+            // P2: east along the gatehouse's north side to the deck's east edge, where he stops and
+            // looks out over the bank, swinging his head through 180 degrees; then back west.
+            var p2 = G.RouteTimed(routes, "PH_Route_P2", 0f,
+                (D(18.5f, 34f), 90f, 0f),
+                (D(34.5f, 34f), 90f, 12f),   // the long look east
+                (D(34.5f, 35.5f), 270f, 0f),
+                (D(18.5f, 35.5f), 180f, 0f));
+            G.BuildGuard("PH_Guard_P2", D(18.5f, 34f), 90f, p2, player);
+            var p2Brain = GameObject.Find("PH_Guard_P2").GetComponent<GuardBrain>();
+            p2Brain.sweepAngle = 90f;
+            p2Brain.sweepSpeed = Mathf.PI / 8f;
+
+            // R4's swivel searchlight: a narrow beam from his head (12 m, 20 degrees) that turns with
+            // his sweep. Standing in it gets you spotted at once (GuardVision.searchlights).
+            {
+                var r4 = GameObject.Find("PH_Guard_R4");
+                var r4Head = r4.GetComponent<GuardBrain>().head;
+                var beam = G.SpotLamp(r4Head, "PH_R4_Searchlight", r4Head.position + r4Head.forward * 0.4f,
+                    r4Head.position + r4Head.forward * 12f + Vector3.down * 2.6f, 20f, 14f, 40f);
+                var beamStealth = beam.GetComponent<StealthLight>();
+                beamStealth.litFraction = 1f;
+                beamStealth.litRangeFraction = 1f;
+                beamStealth.ignoreRoot = r4.transform;
+                r4.GetComponent<GuardVision>().searchlights = new[] { beamStealth };
+                beam.cullingMask = 0; // drawn as a crisp footprint, like the other stark lights
+                beam.renderingLayerMask = 0;
+                beam.shadows = LightShadows.None;
+                var fp = new GameObject("PH_R4_SearchlightFootprint");
+                fp.AddComponent<MeshFilter>();
+                fp.AddComponent<MeshRenderer>().sharedMaterial = G.coneMat;
+                fp.AddComponent<LightFootprintMesh>().source = beamStealth;
+            }
 
             // Swivel spotlights for L and L2: in their hands at the parapet, aimed down at the ledge.
             // Each is its guard's eyes: standing in the beam gets you spotted at once (GuardVision.searchlights).
@@ -1039,15 +1119,16 @@ namespace StealthProto.EditorTools
         /// <summary>The goal: the gatehouse door. The level carries on into the chamber later.</summary>
         static void BuildGoal()
         {
-            var goal = new GameObject("PH_GatehouseGoal");
-            goal.transform.position = new Vector3(14.25f, DeckTop + 1.5f, 25f + DeckShift);
+            // The chamber wall top north of the deck (the way on to the rest of the ship lock).
+            var goal = new GameObject("PH_WallTopGoal");
+            goal.transform.position = new Vector3(WallTopX1 * 0.5f, DeckTop + 1.5f, 49.5f);
             var box = goal.AddComponent<BoxCollider>();
             box.isTrigger = true;
-            box.size = new Vector3(2.5f, 3f, 2f);
-            goal.AddComponent<SandboxGoal>().objective = "Reach the gatehouse door";
+            box.size = new Vector3(WallTopX1 - 0.6f, 3f, 3f);
+            goal.AddComponent<SandboxGoal>().objective = "Reach the chamber wall top, north of the gatehouse";
 
             var strip = G.Visual(PrimitiveType.Cube, goal.transform, "PH_GoalMarker",
-                new Vector3(0f, -1.48f, 0f), new Vector3(2.1f, 0.02f, 1.6f), G.noseMat);
+                new Vector3(0f, -1.48f, 0f), new Vector3(WallTopX1 - 1f, 0.02f, 2.6f), G.noseMat);
             strip.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
         }
     }

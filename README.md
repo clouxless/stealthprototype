@@ -324,20 +324,31 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   the lanes.
 - **Bridge:** a 15.6 m, four-lane road (3.9 m lanes) from x -40 to 66, over chamber 1 (centre x -17), the pier, and the
   east bank. Both ends are walled off past the climb limit.
-- **Road layout:** built exactly from the road layout planner (`design/tutorial-gatehouse/road/road-layout-v1.json`
-  in the project files; `LayoutProps` and `LayoutLamps` in the builder). Two Humvees with headlights
-  at x -25 light the road eastward, behind a line of four jersey barriers held by guards R1-R3.
-  Mid-road: a wrecked truck (cab and flatbed trailer, crawl under the trailer), containers, crates,
-  cars, and a third Humvee with a guard standing in its open back, swivelling (R4). The east end is a container yard.
-  On the pier deck: three boom gates east of the gatehouse, a Humvee, and guards G1-G4 round the
-  gatehouse. Patrols: T1 loops round the truck and the first container; T2 walks the road's north
-  edge from the west end to the gatehouse and back.
+- **Road layout (v83):** built exactly from the blank road layout planner, version 345
+  (`design/tutorial-gatehouse/road/road-layout-v2.json` in the project files; `LayoutProps`,
+  `LayoutLamps` and the road guards in the builder). It's laid out round one intended route: from
+  the top of the upper stairs east along the south parapet in a corridor behind two 40 ft containers,
+  back west down the median, west behind L and L2 (a truck screens you from the north), through a
+  zigzag of vehicles at the west end (a cab, a trailer with a container on it, a car, a Humvee with
+  guard H1 in its bed), back east along the north lanes past patrol N1, onto the deck past G1/G2 in
+  front of the small box, to the gatehouse door (G3, under a lamp), back out to the road, east behind
+  the crates to the deck's south-east corner (behind G4), under the east-most boom gate, north along
+  the deck's east edge (P2 stops there and looks out over the bank), and west along the deck's north
+  edge to the chamber wall top. Also: R1 behind the west light wall (two Humvees with headlights
+  behind a jersey-barrier line), R4 in a Humvee bed with a swivel searchlight (a narrow 12 m beam that
+  turns with his head: in it you're spotted at once), T2 standing in the north lanes sweeping 180
+  degrees, B1 behind the boom gates, and P1 walking the strip between the gatehouse and the chamber
+  edge. Containers and crates placed on a trailer sit on its deck (you can still crawl under). The
+  road itself has no lampposts now; the deck has five lamps and there's a work light at the median's
+  west end.
 - **Vehicle sizes:** 40/20 ft containers 12.2/6.1 x 2.44 x 2.6 m; truck cab 6.2 x 2.5 m (3.2 m cab,
   1.2 m chassis); flatbed trailer 12.5 x 2.5 m, deck 1.0-1.4 m up; Humvee 4.9 x 2.2 m, a two-door pickup (cab 1.9 m, open bed with its floor at 0.9 m); car
   3.8 x 2.6 x 1.6 m; jersey barrier 3 x 0.6 x 0.8 m; boom gate arm at about 1 m.
 - **Pier deck:** the gatehouse (15 x 13 m) against the chamber edge, a small box between it and
   the bridge, open deck to the east and an outbuilding further north.
-- **Goal:** the gatehouse door, on its south face.
+- **Goal:** the chamber wall top, off the deck's north-west corner (x 0..8): in the real lock that's
+  the way on north along chamber 1 to the next head. The deck's north parapet stops at x 8; the wall
+  top runs on to a tall wall at z 53.
 - **Rules here:** one hit point (one shot kills), a silent dash and dash-jump, and no gun or
   takedowns (`PlayerCombat.allowGun`, `PlayerContextActions.allowTakedown`); melee is still there.
 - **Stark lights:** every lamp, headlight and searchlight here is drawn like the guard
