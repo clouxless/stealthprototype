@@ -349,8 +349,10 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   zigzag of vehicles at the west end (a cab, a trailer with a container on it, a car, a Humvee with
   guard H1 in its bed), back east along the north lanes past patrol N1, onto the deck past G1/G2 in
   front of the small box, to the gatehouse door (G3, under a lamp), back out to the road, east behind
-  the crates to the deck's south-east corner (behind G4), under the east-most boom gate, north along
-  the deck's east edge (P2 stops there and looks out over the bank), and west along the deck's north
+  the crates to the deck's south-east corner (behind G4), under the east end of the deck boom gates (two equal 7.85 m arms, posts at
+  the deck's west and east sides, meeting mid-deck at x 25.35), north along
+  the deck's east edge (P2 walks out to x 35.5 and does a 12 s scan over the water; the
+  20 ft container there sits south of his ledge, at z 30.5), and west along the deck's north
   edge to the chamber wall top. Also: R1 behind the west light wall (two Humvees with headlights
   behind a checkpoint boom gate, one 7.3 m arm per carriageway; the headlights shine under the arms), R4 in a Humvee bed with a swivel searchlight (a narrow 12 m beam that
   turns with his head: in it you're spotted at once; a slow, even 24 s from side to side, and his

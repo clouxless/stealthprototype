@@ -564,15 +564,16 @@ namespace StealthProto.EditorTools
         /// <summary>
         /// Props from the road layout planner, exactly as placed: type, centre (x, z), yaw (degrees
         /// clockwise from the piece's long axis pointing east; front = east at yaw 0), stack height.
-        /// Source: the blank road layout planner, version 440 (v359 nudged apart where pieces
+        /// Source: the blank road layout planner, version 444 (boom gates merged in v105) (v359 nudged apart where pieces
         /// overlapped, written back, then edited). See design/tutorial-gatehouse/road/road-layout-v4.json.
         /// </summary>
         static readonly (string type, float x, float z, float yaw, int stack)[] LayoutProps =
         {
             // Boom gates across the deck, north of the gatehouse front.
-            ("boom", 33f, 30f, 0f, 1),
-            ("boom", 20.5f, 30f, 180f, 1),
-            ("boom", 26.8f, 30f, 0f, 1),
+            // (v105: two equal 7.85 m gates, posts at the gatehouse and by the east container, arms
+            // meeting mid-deck; they used to be three 6 m ones, the east one clipping the container.)
+            ("boomDeck", 21.425f, 30f, 0f, 1),
+            ("boomDeck", 29.275f, 30f, 180f, 1),
             // South lanes, east half: the container corridor along the parapet.
             ("container40", 29.8f, 11f, 13f, 1),
             ("container40", 42.4f, 11f, 350f, 1),
@@ -622,7 +623,7 @@ namespace StealthProto.EditorTools
             ("crate", 30f, 26.5f, 352f, 1),
             // Planner v440 additions: a container at the deck's east edge (P2 turns back short of it),
             // and two crates on the road by L.
-            ("container20", 34.5f, 33.5f, 90f, 1),
+            ("container20", 34.5f, 30.5f, 90f, 1),
             ("crate", 11f, 8f, 0f, 1),
             ("crate", 9.5f, 10f, 0f, 1),
         };
@@ -746,6 +747,11 @@ namespace StealthProto.EditorTools
                         // Post at the west end, arm at about 1 m: crawl under it or clamber over.
                         Part("PH_BoomPost", -3f, -2.6f, 0f, 1.1f, -0.2f, 0.2f);
                         Part("PH_BoomArm", -2.6f, 3f, 0.95f, 1.1f, -0.08f, 0.08f);
+                        break;
+                    case "boomDeck":
+                        // Deck boom gate, 7.85 m: post at one end, arm at about 1 m. Crawl under or clamber over.
+                        Part("PH_BoomPost", -3.925f, -3.525f, 0f, 1.1f, -0.2f, 0.2f);
+                        Part("PH_BoomArm", -3.525f, 3.925f, 0.95f, 1.1f, -0.08f, 0.08f);
                         break;
                     case "boomRoad":
                         // A road boom gate spanning one carriageway (7.3 m): post at one end, arm at about 1 m.
@@ -998,8 +1004,8 @@ namespace StealthProto.EditorTools
             // looks out over the bank, swinging his head through 180 degrees; then back west.
             var p2 = G.RouteTimed(routes, "PH_Route_P2", 0f,
                 (D(18.5f, 34f), 90f, 0f),
-                (D(32f, 34f), 90f, 12f),     // the long look east (short of the new container)
-                (D(30.5f, 35.5f), 270f, 0f),
+                (D(35.5f, 34f), 90f, 12f),   // the long look east, at the deck's edge
+                (D(35.5f, 35.5f), 270f, 0f),
                 (D(19.5f, 35.5f), 180f, 0f));
             G.BuildGuard("PH_Guard_P2", D(18.5f, 34f), 90f, p2, player);
             var p2Brain = GameObject.Find("PH_Guard_P2").GetComponent<GuardBrain>();
