@@ -820,7 +820,8 @@ namespace StealthProto.EditorTools
             // dark, hide north of B, then step onto the stair. C (5.5, -2) and D (6.5, -1): the nook
             // east of C and south of D is in the shadow of L2's light.
             foreach (var (cx, cz) in new[] { (18.5f, -2f), (19.5f, -1f), (20f, 2.5f), (15.5f, 3f), (5.5f, -2f), (6.5f, -1f), (9f, -3.5f) })
-                G.Block(root, "PH_Crate", new Vector3(cx, LedgeTop + 0.6f, cz), Vector3.one * 1.2f, Quaternion.identity);
+                G.Block(root, "PH_Crate", new Vector3(cx, LedgeTop + 0.6f, cz), Vector3.one * 1.2f, Quaternion.identity)
+                    .AddComponent<CoverOnlyShadow>(); // hides you from the searchlights only while you cling (Shift)
         }
 
         /// <summary>

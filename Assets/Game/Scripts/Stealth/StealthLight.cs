@@ -114,7 +114,11 @@ namespace StealthProto
                     return LightTier.Dark;
             }
 
-            if (occlusionFrom != null) lightPos = occlusionFrom.position;
+            if (occlusionFrom != null)
+            {
+                // A guard-held searchlight: crates only shade you while you cling to them (CoverOnlyShadow).
+                return CoverOnlyShadow.Blocked(occlusionFrom.position, point, target, ignoreRoot) ? LightTier.Dark : tier;
+            }
             if (Occlusion.Blocked(lightPos, point, target, ignoreRoot)) return LightTier.Dark;
             return tier;
         }
