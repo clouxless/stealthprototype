@@ -335,7 +335,7 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   the crates to the deck's south-east corner (behind G4), under the east-most boom gate, north along
   the deck's east edge (P2 stops there and looks out over the bank), and west along the deck's north
   edge to the chamber wall top. Also: R1 behind the west light wall (two Humvees with headlights
-  behind a jersey-barrier line), R4 in a Humvee bed with a swivel searchlight (a narrow 12 m beam that
+  behind a checkpoint boom gate, one 7.3 m arm per carriageway; the headlights shine under the arms), R4 in a Humvee bed with a swivel searchlight (a narrow 12 m beam that
   turns with his head: in it you're spotted at once), T2 standing in the north lanes sweeping 180
   degrees, B1 behind the boom gates, and P1 walking the strip between the gatehouse and the chamber
   edge. Containers and crates placed on a trailer sit on its deck (you can still crawl under). The

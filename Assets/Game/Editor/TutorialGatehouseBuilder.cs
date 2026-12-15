@@ -565,13 +565,13 @@ namespace StealthProto.EditorTools
             ("container20", 0.5f, 13.5f, 0f, 1),       // on the trailer
             ("cab", 19.5f, 11.5f, 154f, 1),
             ("trailer", 16f, 14.5f, 18f, 1),
-            // West light wall: two Humvees behind a line of jersey barriers.
+            // West light wall: two Humvees behind a checkpoint boom gate, one long arm per
+            // carriageway, posts at the road edges, meeting at the median. The arms are at about
+            // 1 m, so the headlights shine under them down the road.
             ("humvee", -29f, 11.5f, 0f, 1),
             ("humvee", -29f, 18.5f, 0f, 1),
-            ("jersey", -23.5f, 20.5f, 270f, 1),
-            ("jersey", -23.5f, 17f, 90f, 1),
-            ("jersey", -23.5f, 13.5f, 90f, 1),
-            ("jersey", -23.5f, 10f, 90f, 1),
+            ("boomRoad", -23.5f, 11f, 270f, 1),
+            ("boomRoad", -23.5f, 18.55f, 90f, 1),
             // West zigzag.
             ("cab", -14f, 10f, 156f, 1),
             ("trailer", -12f, 16f, 91f, 1),
@@ -655,6 +655,11 @@ namespace StealthProto.EditorTools
                         // Post at the west end, arm at about 1 m: crawl under it or clamber over.
                         Part("PH_BoomPost", -3f, -2.6f, 0f, 1.1f, -0.2f, 0.2f);
                         Part("PH_BoomArm", -2.6f, 3f, 0.95f, 1.1f, -0.08f, 0.08f);
+                        break;
+                    case "boomRoad":
+                        // A road boom gate spanning one carriageway (7.3 m): post at one end, arm at about 1 m.
+                        Part("PH_BoomPost", -3.65f, -3.25f, 0f, 1.1f, -0.2f, 0.2f);
+                        Part("PH_BoomArm", -3.25f, 3.65f, 0.95f, 1.1f, -0.08f, 0.08f);
                         break;
                     case "humvee":
                         // Two-door pickup: hood, cab, and an open bed at the back (floor 0.9 m, sides to 1.3 m).
