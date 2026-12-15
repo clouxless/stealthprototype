@@ -154,8 +154,8 @@ namespace StealthProto
             if (target == null || eye == null) return DetectRate.None;
             if (targetHealth != null && targetHealth.IsDead) return DetectRate.None;
             if (blindZones != null)
-                foreach (var zone in blindZones)
-                    if (zone.Contains(target.position)) return DetectRate.None;
+                foreach (var blind in blindZones)
+                    if (blind.Contains(target.position)) return DetectRate.None;
 
             // A searchlight on the player is the guard's eyes: Instant, wherever the guard is looking.
             if (searchlights != null && targetExposure != null)
