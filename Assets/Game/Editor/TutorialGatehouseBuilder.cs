@@ -742,9 +742,9 @@ namespace StealthProto.EditorTools
             // go up after the swap, behind S1 as he climbs to the post.
             Vector3 meetPos = Ld(15.4f, 0.2f), toS1 = watchPos - meetPos;
             var shiftMeet = G.Route(routes, "PH_Route_Shift_Meet", true, 3f, (meetPos, Mathf.Atan2(toS1.x, toS1.z) * Mathf.Rad2Deg));
-            // After the swap the newcomer doesn't take S1's spot: he goes to the ledge's south edge,
-            // east, facing out over the water (landing planner, "S2 endpoint").
-            var shiftAfter = G.Route(routes, "PH_Route_Shift_After", true, 3f, (Ld(17f, -3f), 180f));
+            // After the swap the newcomer doesn't take S1's spot: he goes to the ledge's south edge
+            // (13.5, -3.5), facing out over the water (landing planner, "S2 endpoint").
+            var shiftAfter = G.Route(routes, "PH_Route_Shift_After", true, 3f, (Ld(13.5f, -3.5f), 180f));
             var shiftPartner = G.Route(routes, "PH_Route_Shift_Partner", true, 3f, (watchPos, s1Yaw));
             G.BuildGuard("PH_Guard_S1", watchPos, shiftLoop.GetPoint(0).eulerAngles.y, shiftLoop, player);
             G.BuildGuard("PH_Guard_S2", postPos, 160f, shiftPost, player);
@@ -827,10 +827,10 @@ namespace StealthProto.EditorTools
                 new Vector3(lampAt.x, LedgeTop + 1.7f, lampAt.z), new Vector3(0.15f, 1.7f, 0.15f), G.gridMat);
 
             // Crates by the ledge's east end (landing planner): 1.2 m cubes, low enough to clamber.
-            // A (20, 2.5) and B (15.5, 3): sneak from A to B along the upper stair's south side in the
-            // dark, hide north of B, then step onto the stair. C (5.5, -2) and D (6.5, -1): the nook
+            // A (19, 2) and B (15.5, 3): sneak from A to B along the upper stair's south side in the
+            // dark, hide north of B, then step onto the stair. C (4, -2) and D (5, -1): the nook
             // east of C and south of D is in the shadow of L2's light.
-            foreach (var (cx, cz) in new[] { (18.5f, -2f), (19.5f, -1f), (20f, 2.5f), (15.5f, 3f), (5.5f, -2f), (6.5f, -1f), (9f, -3.5f) })
+            foreach (var (cx, cz) in new[] { (18.5f, -2f), (19.5f, -1f), (19f, 2f), (15.5f, 3f), (4f, -2f), (5f, -1f), (9f, -3.5f) })
                 G.Block(root, "PH_Crate", new Vector3(cx, LedgeTop + 0.6f, cz), Vector3.one * 1.2f, Quaternion.identity)
                     .AddComponent<CoverOnlyShadow>(); // hides you from the searchlights only while you cling (Shift)
         }

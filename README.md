@@ -282,7 +282,7 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   meet beside S1 (he never leaves his spot or stops facing the entrance, so you can't go up
   before the swap), stand a moment, swap, and S1 walks up to a post 3 m west of S2's old one, facing south-south-west with the
   stair's exit behind him, while S2 goes to the ledge's
-  south-east edge, facing out over the water (`handoverRoute`). After that it repeats every
+  south edge at (13.5, -3.5), facing out over the water (`handoverRoute`). After that it repeats every
   45 s with the roles swapped, and pauses while either is off patrol (`ShiftChange`). If you take out the ledge guard, the post guard finds out
   when he comes to relieve him: he walks to the ledge spot, finds nobody, and raises the alarm
   (full alert, radioed). While the
@@ -302,10 +302,10 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   something solid over you. Out of the beam for 0.6 s and it lets go and swings back
   to its path.
 - **Ledge lamp:** on a post at (15, -0.5), lighting S1: a 4.2 m pool, all Lit, no Dim ring.
-- **Ledge crates** (landing planner, 1.2 m): two by the south-east corner; **A** (20, 2.5) and **B**
+- **Ledge crates** (landing planner, 1.2 m): two by the south-east corner; **A** (19, 2) and **B**
   (15.5, 3): from A you can creep west along the upper stair's south side in the dark, hide just
-  north of B (it shades you from S1's flashlight), then step onto the stair. **C** (5.5, -2) and
-  **D** (6.5, -1): the nook east of C and south of D is in the shadow of L2's light. One more at (9, -3.5).
+  north of B (it shades you from S1's flashlight), then step onto the stair. **C** (4, -2) and
+  **D** (5, -1): the nook east of C and south of D is in the shadow of L2's light. One more at (9, -3.5).
 - **Searchlight shadows:** the round pools are cast from overhead, but their shadows are worked
   out from the lamp in the guard's hands (`StealthLight.occlusionFrom`), so crates throw shadows
   away from the bridge. A ledge crate's searchlight shadow only hides you while you're clinging to
