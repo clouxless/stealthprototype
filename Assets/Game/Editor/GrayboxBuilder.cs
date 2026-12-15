@@ -20,8 +20,8 @@ namespace StealthProto.EditorTools
         internal const string Root = "Assets/_Placeholder";
         const string ScenePath = Root + "/Scenes/PH_GrayboxTest.unity";
 
-        /// <summary>Layer for stair geometry (flights, landings, rails and the wall behind them): the only
-        /// thing guard flashlights really light, so a guard on the stairs shows up. An unnamed user layer.</summary>
+        /// <summary>Layer for stair geometry (flights, landings, rails and the wall behind them): guard
+        /// flashlights draw their crisp overlay on its walls too, so a guard on the stairs shows up. An unnamed user layer.</summary>
         internal const int StairLightLayer = 29;
 
         internal static void SetLayerRecursively(Transform t, int layer)
@@ -637,14 +637,12 @@ namespace StealthProto.EditorTools
             light.intensity = 30f;
             light.color = Color.white;
             light.shadows = LightShadows.Hard;
-            // The real light isn't drawn on the level (it would be soft). Its pool is drawn instead as
-            // a crisp, flat overlay showing exactly where it makes you Lit or Dim (LightFootprintMesh
-            // below). Except on stairs (StairLightLayer): there it really lights the flights and the
-            // walls, so you can see a guard coming up or down them. Slabs cast shadows, so it stays
-            // on the flight he's on.
-            light.cullingMask = 1 << StairLightLayer;
-            light.renderingLayerMask = -1;
-            light.shadows = LightShadows.Hard;
+            // The real light isn't drawn (it would be soft). Its pool is drawn instead as a crisp,
+            // flat overlay showing exactly where it makes you Lit or Dim: on the floor
+            // (LightFootprintMesh) and, on the stairs, on the walls too (LightWallFootprint).
+            light.cullingMask = 0;
+            light.renderingLayerMask = 0;
+            light.shadows = LightShadows.None;
             var stealthLight = flashGO.AddComponent<StealthLight>();
             stealthLight.ignoreRoot = g.transform;
 
@@ -676,6 +674,14 @@ namespace StealthProto.EditorTools
             footprint.AddComponent<MeshFilter>();
             footprint.AddComponent<MeshRenderer>().sharedMaterial = coneMat;
             footprint.AddComponent<LightFootprintMesh>().source = stealthLight;
+
+            var wallPrint = new GameObject("PH_FlashlightWallFootprint");
+            wallPrint.transform.SetParent(g.transform, false);
+            wallPrint.AddComponent<MeshFilter>();
+            wallPrint.AddComponent<MeshRenderer>().sharedMaterial = coneMat;
+            var wallMesh = wallPrint.AddComponent<LightWallFootprint>();
+            wallMesh.source = stealthLight;
+            wallMesh.wallLayers = 1 << StairLightLayer;
         }
 
         /// <summary>
