@@ -42,6 +42,9 @@ namespace StealthProto
         [Tooltip("Lights this guard operates (swivel spotlights). A player standing in one's Lit beam is spotted at once (zone S), wherever the guard's own eyes point.")]
         public StealthLight[] searchlights = new StealthLight[0];
 
+        [Tooltip("World-space boxes this guard can never see you in, by eye or by searchlight (e.g. the stairs, for the guards working the ledge searchlights).")]
+        public Bounds[] blindZones = new Bounds[0];
+
         [Header("Player movement")]
         [Tooltip("Below this speed a standing player counts as still.")]
         public float stillSpeed = 0.2f;
@@ -150,6 +153,9 @@ namespace StealthProto
             zone = '-';
             if (target == null || eye == null) return DetectRate.None;
             if (targetHealth != null && targetHealth.IsDead) return DetectRate.None;
+            if (blindZones != null)
+                foreach (var zone in blindZones)
+                    if (zone.Contains(target.position)) return DetectRate.None;
 
             // A searchlight on the player is the guard's eyes: Instant, wherever the guard is looking.
             if (searchlights != null && targetExposure != null)

@@ -33,6 +33,9 @@ namespace StealthProto
         [Tooltip("Colliders under this transform never block this light (e.g. the guard carrying a flashlight).")]
         public Transform ignoreRoot;
 
+        [Tooltip("World-space boxes this light never reaches (Dark inside, whatever the geometry): e.g. the stairs, for the ledge searchlights.")]
+        public Bounds[] blindZones = new Bounds[0];
+
         Light lightComponent;
         static readonly Dictionary<int, Texture2D> CookieCache = new Dictionary<int, Texture2D>();
 
@@ -63,6 +66,9 @@ namespace StealthProto
         public LightTier TierAt(Vector3 point, Transform target)
         {
             if (lightComponent == null || !lightComponent.enabled || lightComponent.intensity <= 0f) return LightTier.Dark;
+            if (blindZones != null)
+                foreach (var zone in blindZones)
+                    if (zone.Contains(point)) return LightTier.Dark;
 
             Vector3 lightPos = transform.position;
             LightTier tier;

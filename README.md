@@ -296,6 +296,9 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   a lap): east of mid-ledge, west, north toward the upper stair's foot, then east over crate B and
   the strip along the stair: wait for it clinging to B's east face, in B's shadow. L2's (3 m, 18 s): off
   the lower stair's top, north-east, then mid-ledge. (`StairWatch` is no longer used here.)
+  Neither light, nor the guard working it, can see you anywhere on either stair, landings and the
+  upper stair's foot included: their pools go dark there and you can't be spotted (`blindZones` on
+  `StealthLight` and `GuardVision`).
 - **Searchlight guns** (`SearchlightGun`): each ledge light carries its guard's gun. Get caught in
   the beam and it locks on: the guard swivels the light off its path to follow you at 3.8 m/s, and once he's
   alert it fires fully automatic from the lamp in his hands, 0.5 s after lock-on and then 10 rounds a

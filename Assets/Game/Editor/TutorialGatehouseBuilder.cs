@@ -946,6 +946,15 @@ namespace StealthProto.EditorTools
             var swivelL2 = Swivel(lights, "PH_Swivel_L2", new Vector3(3f, DeckTop, 7.8f), Ld(2f, -3.5f), Ld(7f, 0f), 18f, 0.5f, true, 3f, Ld(4.5f, 4f));
             GameObject.Find("PH_Guard_L").GetComponent<GuardVision>().searchlights = new[] { swivelL };
             GameObject.Find("PH_Guard_L2").GetComponent<GuardVision>().searchlights = new[] { swivelL2 };
+            // Neither searchlight (nor the guard working it) can see you anywhere on either stair,
+            // landings included: the stairs are safe from them. The pools go dark there too.
+            var stairs = new[]
+            {
+                Box3(LowerX0, LowerX0 + LowerLength, WallTop - 1f, LedgeTop + 3f, LowerZ0, BlockFront),
+                Box3(UpperX0, UpperX0 + UpperLength, LedgeTop - 1f, DeckTop + 3f, UpperZ0, PierFace),
+            };
+            foreach (var beam in new[] { swivelL, swivelL2 }) beam.blindZones = stairs;
+            foreach (var id in new[] { "PH_Guard_L", "PH_Guard_L2" }) GameObject.Find(id).GetComponent<GuardVision>().blindZones = stairs;
             // Each light carries its guard's gun: caught in the beam, it locks on, follows you, and
             // fires fully automatic down the beam while he's alert (SearchlightGun).
             void Gun(StealthLight beam, string guard)
@@ -990,6 +999,9 @@ namespace StealthProto.EditorTools
         /// height reaching out past the parapet, and swivels it to point at the pool
         /// (HeldSearchlight). The whole pool is Lit.
         /// </summary>
+        static Bounds Box3(float x0, float x1, float y0, float y1, float z0, float z1)
+            => new Bounds(new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, (z0 + z1) * 0.5f), new Vector3(x1 - x0, y1 - y0, z1 - z0));
+
         static StealthLight Swivel(Transform parent, string name, Vector3 holder, Vector3 from, Vector3 to, float sweepTime, float phase, bool loop, float radius, params Vector3[] stops)
         {
             float y = DeckTop + 1.3f, drop = y - LedgeTop;
