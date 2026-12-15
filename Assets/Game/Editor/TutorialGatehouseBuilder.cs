@@ -943,7 +943,7 @@ namespace StealthProto.EditorTools
             approach.progressEnd = new Vector3(1.5f, 0f, HideStepZ);
             approach.easePower = 1.5f;
             approach.eyeRelativeToPlayer = true;
-            approach.eyeStart = new Vector3(1.4f, 3.2f, -5.5f);
+            approach.eyeStart = new Vector3(4f, 1.5f, -5.5f); // Cloux, tuned in the editor (x, y); z unchanged
             approach.eyeEnd = new Vector3(0.75f, 1.85f, -2.6f);
             approach.lookStart = new Vector3(-0.2f, 2.6f, 16f);
             approach.lookEnd = new Vector3(-0.3f, 1.5f, 8f);
