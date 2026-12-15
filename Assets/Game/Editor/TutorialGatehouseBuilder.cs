@@ -646,7 +646,8 @@ namespace StealthProto.EditorTools
 
         /// <summary>
         /// The road's vehicles and cover. Sizes match the planner. Trucks are a cab plus a flatbed
-        /// trailer whose deck sits 1 m up, so you can crawl underneath. Humvees have headlights.
+        /// trailer whose deck sits 1 m up, so you can crawl underneath. Humvees and cabs have headlights
+        /// (the planner's light cones).
         /// Trucks (cab, trailer, anything on a trailer) are NoClimbOnto: you go round or under them,
         /// never over the top. Truck A also has headlights that are a guard's eyes (see BuildGuards).
         /// </summary>
@@ -708,9 +709,12 @@ namespace StealthProto.EditorTools
                         // under a trailer's nose without clipping it).
                         Part("PH_TruckCab", -0.5f, 3.1f, 0f, 3.2f, -1.25f, 1.25f);
                         Part("PH_TruckChassis", -3.1f, -0.5f, 0f, CabChassisTop, -1.25f, 1.25f);
+                        // Headlights, as the planner draws them: one 34-degree beam, 14 m out of the front, like a Humvee's.
+                        Vector3 cabLamp = c + rot * new Vector3(3.3f, 1f, 0f);
+                        G.SpotLamp(lights, "PH_TruckHeadlight", cabLamp, cabLamp + rot * new Vector3(12f, -1f, 0f), 34f, 14f);
                         if (Mathf.Abs(x - TruckAX) < 0.01f && Mathf.Abs(z - TruckAZ) < 0.01f)
                         {
-                            // Truck A's headlights: one wide beam, every bit of it Lit, from just inside
+                            // Truck A also has a wide close beam, every bit of it Lit, from just inside
                             // the cab (so its floor pool starts at the bumper) out to 9 m. It covers the
                             // whole gap between the cab's front and the south parapet: no way past
                             // without crossing it. The cab's own blocks don't shade it.

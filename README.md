@@ -347,7 +347,10 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   jump-clamber or catch an edge onto them, so you go round or crawl under, never over. A cab's
   chassis sits under a trailer's nose (0.95 m, below the 1.0 m deck underside), and a trailer leaves
   out a landing leg where a chassis is under it, so nothing clips.
-- **Truck A** (the diagonal cab south of the east trailer) has headlights: one wide, all-Lit beam
+- **Headlights:** every Humvee and truck cab has them, matching the planner's cones (34 degrees,
+  14 m out of the front, Lit). The cab by point 8 lights the north half of the space under the east
+  trailer; the south half (and point 7) stays dark.
+- **Truck A** (the diagonal cab south of the east trailer) also has a wide, all-Lit close beam
   that fills the gap between its front and the south parapet. It's T2's searchlight: cross it and
   T2 spots you at once, so you can't walk straight from the start of the route to the west half.
 - **Vehicle sizes:** 40/20 ft containers 12.2/6.1 x 2.44 x 2.6 m; truck cab 6.2 x 2.5 m (3.2 m cab,
