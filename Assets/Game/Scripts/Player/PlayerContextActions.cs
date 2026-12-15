@@ -454,6 +454,42 @@ namespace StealthProto
             return true;
         }
 
+        Vector3 climbStand;
+        static readonly float[] StandInsets = { 0.25f, 0.4f, 0.6f, 0.85f, 1.2f };
+
+        /// <summary>
+        /// Somewhere to stand on top of the edge: the floor a little in from the face, trying further
+        /// in if the nearest spot is blocked. Feet go on the real floor there (found by a ray down,
+        /// not the edge's top height), lifted 2 cm so the capsule never grazes it.
+        /// </summary>
+        bool FindStand(Edge e, out Vector3 stand)
+        {
+            stand = default;
+            foreach (float inset in StandInsets)
+            {
+                Vector3 p = new Vector3(e.face.x, e.topY, e.face.z) - e.normal * (controller.radius + inset);
+                if (!Occlusion.Raycast(p + Vector3.up * 0.5f, Vector3.down, 0.8f, transform, null, out RaycastHit floor)) continue;
+                if (floor.normal.y < 0.7f || Mathf.Abs(floor.point.y - e.topY) > 0.3f) continue;
+                Vector3 feet = floor.point + Vector3.up * 0.02f;
+                if (!BodyFits(feet)) continue;
+                stand = feet;
+                return true;
+            }
+            return false;
+        }
+
+        void LogBlocked(Edge e)
+        {
+            Vector3 feet = new Vector3(e.face.x, e.topY + 0.02f, e.face.z) - e.normal * (controller.radius + 0.25f);
+            float radius = controller.radius;
+            int count = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * (radius + 0.05f), feet + Vector3.up * (controller.height - radius),
+                radius * 0.95f, overlap, ~0, QueryTriggerInteraction.Ignore);
+            var names = new System.Text.StringBuilder();
+            for (int i = 0; i < count; i++)
+                if (!overlap[i].transform.IsChildOf(transform)) names.Append(overlap[i].name).Append(' ');
+            Debug.Log($"[PH] Can't climb up here: no room on top (blocked by: {(names.Length > 0 ? names.ToString() : "no floor found")})", this);
+        }
+
         bool BodyFits(Vector3 feet)
         {
             float radius = controller.radius;
@@ -520,16 +556,20 @@ namespace StealthProto
                         : (Vector3?)null;
 
                 // Over a deadly drop you can't let go, and a spent grip pulls you back up instead.
-                if (!deadly && (grip <= 0f || input.DashPressed || input.ProneToggled)) break;
+                // (Unless there's no room to climb up anywhere here: then letting go is allowed, so
+                // you can never be stuck hanging.)
+                bool canClimb = FindStand(e, out climbStand);
+                bool mayLetGo = !deadly || !canClimb;
+                if (mayLetGo && (input.DashPressed || input.ProneToggled || (!deadly && grip <= 0f))) break;
                 if (input.InteractPressed || (deadly && grip <= 0f))
                 {
-                    Vector3 up = new Vector3(e.face.x, e.topY, e.face.z) - e.normal * (controller.radius + 0.25f);
-                    if (BodyFits(up))
+                    if (canClimb)
                     {
                         climbUp = true;
                         break;
                     }
-                    if (deadly) grip = gripTime * 0.25f; // no room up there and nowhere to go: hold on
+                    if (input.InteractPressed) LogBlocked(e);
+                    if (deadly) grip = gripTime * 0.25f; // no room up there: hold on (or let go)
                 }
 
                 // Shimmy along the edge.
@@ -560,15 +600,11 @@ namespace StealthProto
 
             if (climbUp)
             {
-                Vector3 stand = new Vector3(e.face.x, e.topY, e.face.z) - e.normal * (controller.radius + 0.25f);
-                if (BodyFits(stand))
-                {
-                    Vector3 raised = new Vector3(transform.position.x, e.topY + 0.05f, transform.position.z);
-                    yield return Move(transform.position, raised, 0.15f + climbTimePerMetre * hangDepth);
-                    yield return Move(raised, stand, 0.2f);
-                    NoiseSystem.Emit(transform.position, climbNoiseRadius, 0.3f, null, SoundKind.Movement, gameObject);
-                }
-                // No room up there: just let go.
+                Vector3 stand = climbStand;
+                Vector3 raised = new Vector3(transform.position.x, stand.y + 0.05f, transform.position.z);
+                yield return Move(transform.position, raised, 0.15f + climbTimePerMetre * hangDepth);
+                yield return Move(raised, stand, 0.2f);
+                NoiseSystem.Emit(transform.position, climbNoiseRadius, 0.3f, null, SoundKind.Movement, gameObject);
             }
 
             controller.enabled = true;
