@@ -87,6 +87,10 @@ namespace StealthProto
         [Tooltip("Turn the head at an even speed from side to side (no easing at the ends). Same period as the eased sweep.")]
         public bool evenSweep;
 
+        [Header("Mounted")]
+        [Tooltip("Rides in a vehicle (e.g. a Humvee's bed): never joins the NavMesh, so he stays exactly where he's placed. He turns, looks, sweeps and shoots from there, but never walks.")]
+        public bool mounted;
+
         [Header("Shooting")]
         public int fireDamage = 1;
         public float fireRange = 20f;
@@ -233,6 +237,13 @@ namespace StealthProto
 
         void Start()
         {
+            // Mounted: stay put, off the NavMesh (snapping to it would pull him out of the vehicle).
+            if (mounted)
+            {
+                if (agent != null) agent.enabled = false;
+                GoToRoutePoint();
+                return;
+            }
             // The agent is left disabled in the scene so it binds after the runtime NavMesh bake.
             agent.enabled = true;
             // Snap onto the NavMesh: a guard placed by an edge or parapet can sit just off it.
@@ -247,7 +258,7 @@ namespace StealthProto
         // ---------- helpers ----------
 
         bool AgentReady => agent.enabled && agent.isOnNavMesh;
-        bool Arrived => AgentReady && !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.15f;
+        bool Arrived => mounted || AgentReady && !agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.15f;
 
         void SetDestination(Vector3 p)
         {

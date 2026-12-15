@@ -900,6 +900,7 @@ namespace StealthProto.EditorTools
             Post("R1", D(-31f, 15f), 90f, 60f);                          // behind the west light wall
             Post("R4", HumveeBed(R4HumveeX, R4HumveeZ, 64f), 120f, 120f, 24f); // swivel searchlight, Humvee bed: a slow, even sweep (24 s side to side)
             GameObject.Find("PH_Guard_R4").GetComponent<GuardBrain>().evenSweep = true;
+            GameObject.Find("PH_Guard_R4").GetComponent<GuardBrain>().mounted = true; // stays in the Humvee's bed
             Post("T2", D(30f, 19.5f), 206f, 180f);                       // north lanes, sweeping half round
             // Truck A's headlights are T2's eyes: cross the beam between the cab and the south parapet
             // and he spots you at once, wherever he's looking. Otherwise you could walk straight from
@@ -907,6 +908,7 @@ namespace StealthProto.EditorTools
             if (truckAHeadlights != null)
                 GameObject.Find("PH_Guard_T2").GetComponent<GuardVision>().searchlights = new[] { truckAHeadlights };
             Post("H1", HumveeBed(-6.5f, 17.5f, 0f), 136f, 80f);          // in the zigzag Humvee's bed
+            GameObject.Find("PH_Guard_H1").GetComponent<GuardBrain>().mounted = true; // stays in the Humvee's bed
             Post("G1", D(6.5f, 23f), 180f, 0f);                          // in front of the small box
             Post("G2", D(9.5f, 23f), 180f, 0f);
             Post("G3", D(15.5f, 28f), 149f, 80f);                        // by the gatehouse door

@@ -342,7 +342,8 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   edge to the chamber wall top. Also: R1 behind the west light wall (two Humvees with headlights
   behind a checkpoint boom gate, one 7.3 m arm per carriageway; the headlights shine under the arms), R4 in a Humvee bed with a swivel searchlight (a narrow 12 m beam that
   turns with his head: in it you're spotted at once; a slow, even 24 s from side to side, and his
-  Humvee doesn't block it), T2 standing in the north lanes sweeping 180
+  Humvee doesn't block it). R4 and H1 are `mounted` (`GuardBrain.mounted`): they never join the NavMesh, so
+  they stay standing in their Humvees' beds; they turn, sweep and shoot from there but never walk, T2 standing in the north lanes sweeping 180
   degrees, B1 behind the boom gates, and P1 walking the strip between the gatehouse and the chamber
   edge. Containers and crates placed on a trailer sit on its deck (you can still crawl under). The
   road itself has no lampposts now; the deck has five lamps and there's a work light at the median's
