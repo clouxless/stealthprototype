@@ -541,7 +541,8 @@ namespace StealthProto
 
             Hanging = true;
             float grip = gripTime;
-            bool climbUp = false;
+            bool climbUp = false, stepAcross = false;
+            Vector3 stepStand = default;
             bool deadly = EdgeRules.DeadlyBelow(transform.position, transform);
             while (true)
             {
@@ -587,6 +588,13 @@ namespace StealthProto
                         transform.rotation = Quaternion.LookRotation(-e.normal);
                         deadly = EdgeRules.DeadlyBelow(transform.position, transform);
                     }
+                    else if (FindStepAcross(e, tangent * Mathf.Sign(along), out stepStand))
+                    {
+                        // Shimmied into something you can stand on (a buttress under the walkway):
+                        // step up onto it instead of bumping into it.
+                        stepAcross = true;
+                        break;
+                    }
                 }
                 yield return null;
             }
@@ -606,10 +614,41 @@ namespace StealthProto
                 yield return Move(raised, stand, 0.2f);
                 NoiseSystem.Emit(transform.position, climbNoiseRadius, 0.3f, null, SoundKind.Movement, gameObject);
             }
+            else if (stepAcross)
+            {
+                Vector3 raised = new Vector3(transform.position.x, stepStand.y + 0.05f, transform.position.z);
+                yield return Move(transform.position, raised, 0.1f + climbTimePerMetre * Mathf.Max(0f, stepStand.y - transform.position.y));
+                yield return Move(raised, stepStand, 0.2f);
+                NoiseSystem.Emit(transform.position, climbNoiseRadius, 0.3f, null, SoundKind.Movement, gameObject);
+            }
 
             controller.enabled = true;
             motor.ExternalControl = false;
             Busy = false;
+        }
+
+        /// <summary>
+        /// Hanging and shimmying along e in direction dir: is there a step to stand on just ahead,
+        /// higher than your feet but well below the edge you hang from (a buttress under the
+        /// walkway), with room to stand?
+        /// </summary>
+        bool FindStepAcross(Edge e, Vector3 dir, out Vector3 stand)
+        {
+            stand = default;
+            float r = controller.radius;
+            Vector3 pos = transform.position;
+            for (float d = r + 0.15f; d <= r + 0.65f; d += 0.1f)
+            {
+                Vector3 p = pos + dir * d;
+                Vector3 from = new Vector3(p.x, e.topY - 0.1f, p.z);
+                if (!Occlusion.Raycast(from, Vector3.down, hangDepth + 0.3f, transform, null, out RaycastHit hit)) continue;
+                if (hit.normal.y < 0.7f) continue;
+                if (hit.point.y <= pos.y + 0.1f || e.topY - hit.point.y < 0.3f) continue;
+                if (!BodyFits(hit.point + Vector3.up * 0.02f)) continue;
+                stand = hit.point;
+                return true;
+            }
+            return false;
         }
 
         // ---------------------------------------------------------------- dash-jump

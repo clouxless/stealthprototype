@@ -244,6 +244,13 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   than you (or you reach the end of the walkway, whichever comes first) the camera goes back to
   top-down. He carries on to a beat 35 to 60 m down the wall, clear of the
   stairs (`PatrolOnCue`). Then head up the stairs behind him.
+- **Hanging along the wall:** hang from the walkway's east edge and shimmy into a buttress and you
+  step up onto it, instead of bumping into it (`PlayerContextActions.FindStepAcross`).
+- **Cover prompt:** until you've taken cover once (this play session), standing next to anything you
+  could cling to shows "Press Shift to enter cover" (`PlayerCover.CoverLearned`).
+- **Checkpoint:** reach the lower stair's top landing and from then on going down restarts you
+  there, facing the ledge, with W already on his beat (`Checkpoint`, `PatrolOnCue.SkipToEnd`). It
+  lasts until you stop play mode.
 - **Dolphins:** dash off the tip to jump out to them: gaps of 3.6, 3.2 and 3.2 m, then 4.2 m to
   the last one, where a short jump ends in a ledge catch. A placeholder item marker sits on the
   last one.

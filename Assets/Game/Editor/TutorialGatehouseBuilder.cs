@@ -707,6 +707,14 @@ namespace StealthProto.EditorTools
             wCue.zoneUntilPassed = GameObject.Find("PH_Cam_Approach").GetComponent<CameraZone>();
             wCue.zoneEndZ = BlockFront - 0.5f;
             wCue.cueZone = new Bounds(new Vector3(2.5f, WallTop + 1f, (-120f + HideStepZ) * 0.5f), new Vector3(12f, 6f, HideStepZ + 120f)); // the wall, south of the step
+
+            // Respawn checkpoint: the lower stair's top landing, facing the ledge. Reach it and going
+            // down restarts you here, with W already off on his beat down the wall.
+            var checkpoint = new GameObject("PH_Checkpoint_LowerStairTop").AddComponent<Checkpoint>();
+            checkpoint.transform.position = new Vector3(LowerTopX0 + LandingDepth * 0.5f, LedgeTop + 0.05f, LowerZ0 + Lane);
+            checkpoint.size = new Vector3(LandingDepth, 3f, 2f * Lane);
+            checkpoint.yaw = 0f;
+            checkpoint.skipCues = new[] { wCue };
             Post("L", new Vector3(8f, DeckTop, 7.6f), 180f);
             Post("L2", new Vector3(3f, DeckTop, 7.8f), 180f);
 

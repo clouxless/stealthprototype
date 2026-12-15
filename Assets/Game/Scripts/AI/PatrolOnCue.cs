@@ -141,6 +141,27 @@ namespace StealthProto
             }
         }
 
+        /// <summary>
+        /// Skip the scripted walk: put the guard straight on thenRoute (at its first point, or at the
+        /// walk's end if there's none) and drop the camera zone. Used when the player respawns at a
+        /// checkpoint past this beat.
+        /// </summary>
+        public void SkipToEnd()
+        {
+            if (guard == null) return;
+            PatrolRoute to = thenRoute != null ? thenRoute : walk;
+            if (to != null && to.Count > 0)
+            {
+                Vector3 at = thenRoute != null ? to.GetPoint(0).position : to.GetPoint(to.Count - 1).position;
+                var agent = guard.GetComponent<NavMeshAgent>();
+                if (agent != null && agent.enabled && NavMesh.SamplePosition(at, out NavMeshHit hit, 2f, NavMesh.AllAreas)) agent.Warp(hit.position);
+                guard.AssignRoute(to);
+            }
+            DropZone();
+            Finish();
+            enabled = false;
+        }
+
         void Finish()
         {
             if (guard != null && normalWalkSpeed > 0f) guard.walkSpeed = normalWalkSpeed;

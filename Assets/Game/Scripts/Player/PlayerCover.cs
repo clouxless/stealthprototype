@@ -48,6 +48,15 @@ namespace StealthProto
         /// <summary>True while melee is held to line up a knock.</summary>
         public bool PreviewingKnock { get; private set; }
         public Vector3 WallNormal => wallNormal;
+        /// <summary>
+        /// The player has taken cover at least once this play session. Until then, standing next to
+        /// something you could cling to shows "Press Shift to enter cover". Kept across restarts.
+        /// </summary>
+        public static bool CoverLearned { get; private set; }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => CoverLearned = false;
+        bool coverNearby;
+        float coverProbeTimer;
 
         public string Prompt
         {
@@ -56,6 +65,7 @@ namespace StealthProto
                 if (PreviewingKnock) return InCover ? "Release LMB: knock  |  let go of Shift: cancel" : "Release LMB: knock  |  move: cancel";
                 if (InCover) return Swinging ? "Corner view  |  hold LMB: knock" : LowCover ? "Crouched in cover  |  hold LMB: knock" : "In cover  |  hold LMB: knock";
                 if (inDuct) return "Hold LMB: knock";
+                if (!CoverLearned && coverNearby) return "Press Shift to enter cover";
                 return null;
             }
         }
@@ -125,6 +135,7 @@ namespace StealthProto
             {
                 if (PreviewingKnock) CancelKnock();
                 TryEnter();
+                if (!InCover) UpdateCoverPrompt(dt);
             }
         }
 
@@ -142,6 +153,17 @@ namespace StealthProto
             // one you're facing, then the nearest.
             if (FindWall(probeHeights, out Vector3 n0, out float d0)) { Enter(false, n0, d0); return; }
             if (FindWall(lowProbeHeights, out Vector3 n1, out float d1)) Enter(true, n1, d1);
+        }
+
+        /// <summary>Until you've taken cover once: is there anything to cling to in reach? (5 times a second.)</summary>
+        void UpdateCoverPrompt(float dt)
+        {
+            if (CoverLearned) { coverNearby = false; return; }
+            coverProbeTimer -= dt;
+            if (coverProbeTimer > 0f) return;
+            coverProbeTimer = 0.2f;
+            coverNearby = controller.isGrounded && !motor.IsProne && (context == null || !context.Busy)
+                          && (FindWall(probeHeights, out _, out _) || FindWall(lowProbeHeights, out _, out _));
         }
 
         bool FindWall(float[] heights, out Vector3 bestNormal, out float bestDistance)
@@ -174,6 +196,8 @@ namespace StealthProto
         {
             if (low && !motor.SetCrouch(true)) return;
             LowCover = low;
+            CoverLearned = true;
+            coverNearby = false;
             probeSet = low ? lowProbeHeights : probeHeights;
             InCover = true;
             wallNormal = bestNormal;
