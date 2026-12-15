@@ -13,7 +13,11 @@ namespace StealthProto
     [RequireComponent(typeof(MeshFilter), typeof(MeshRenderer))]
     public class VisionConeMesh : MonoBehaviour
     {
-        public static bool Visible = true;
+        /// <summary>Off by default (F1 toggles); each press of Play starts with them off.</summary>
+        public static bool Visible;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetVisible() => Visible = false;
 
         public GuardVision vision;
         public GuardBrain brain;

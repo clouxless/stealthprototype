@@ -8,6 +8,7 @@ namespace StealthProto
     /// Placeholder debug HUD drawn with IMGUI. Everything is labelled [PH] so it is never
     /// mistaken for final UI (see ASSETS.md).
     /// F1 vision cones, F2 noise rings, F3 debug panel and help, F4 x-ray (guards through walls), R restart.
+    /// Debug panel and vision cones start off; a short key note at the top is always shown.
     /// </summary>
     public class DebugHUD : MonoBehaviour
     {
@@ -19,7 +20,8 @@ namespace StealthProto
         Health health;
         CameraRig rig;
         Camera cam;
-        bool showHelp = true;
+        /// <summary>F3: the debug panel and full controls list. Off by default; survives R restart.</summary>
+        static bool showHelp;
         /// <summary>Testing aid: draw guards through walls. Off by default.</summary>
         public static bool XRay;
         static readonly int XRayId = Shader.PropertyToID("_PH_XRay");
@@ -30,9 +32,13 @@ namespace StealthProto
         static void ResetStatics()
         {
             XRay = false;
+            showHelp = false;
             Shader.SetGlobalFloat(XRayId, 0f);
         }
-        GUIStyle label, marker, prompt;
+        GUIStyle label, marker, prompt, keys;
+
+        /// <summary>Always on screen, debug or not.</summary>
+        const string KeyNote = "E: interact    V: first-person    C: crouch    F3: debug";
 
         void Start()
         {
@@ -77,7 +83,13 @@ namespace StealthProto
                 marker = new GUIStyle(GUI.skin.label) { fontSize = 28, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
                 prompt = new GUIStyle(GUI.skin.box) { fontSize = 16, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
                 prompt.normal.textColor = Color.white;
+                keys = new GUIStyle(GUI.skin.box) { fontSize = 14, alignment = TextAnchor.MiddleCenter };
+                keys.normal.textColor = Color.white;
             }
+
+            // The key note: top centre, always shown.
+            Vector2 size = keys.CalcSize(new GUIContent(KeyNote));
+            GUI.Label(new Rect((Screen.width - size.x - 24f) * 0.5f, 8f, size.x + 24f, size.y + 6f), KeyNote, keys);
 
             if (showHelp) DrawStatusPanel(); // F3 hides the debug panel along with the controls
 

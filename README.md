@@ -57,7 +57,7 @@ and turn on **Lighting > Additional Lights > Cast Shadows**.
 | Aim / fire | Hold RMB, LMB to fire | Hold LT, RT to fire |
 | First-person look (can't move, fire along view) | V | R3 |
 | Zoom camera | Mouse wheel | D-pad up / down |
-| Toggle vision cones / noise rings / debug panel and help | F1 / F2 / F3 | |
+| Toggle vision cones / noise rings / debug panel and help | F1 / F2 / F3 | Cones and debug panel start off; a key note (E, V, C, F3) is always shown at the top |
 | Restart | R | |
 
 While hanging: the stick shimmies along the edge, E climbs up, Space or C lets go.
