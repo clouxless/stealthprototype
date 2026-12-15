@@ -299,6 +299,10 @@ the project files), with the first-pass guards W, L and L2 from the guard vision
   (15.5, 3): from A you can creep west along the upper stair's south side in the dark, hide just
   north of B (it shades you from S1's flashlight), then step onto the stair. **C** (5.5, -2) and
   **D** (6.5, -1): the nook east of C and south of D is in the shadow of L2's light. One more at (9, -3.5).
+- **Cling hint** (`CoverHint`): standing beside crate C or D while L2's pool is within 6.5 m, the
+  HUD says "Hold Shift: cling to the crate. Only clinging hides you from a searchlight". It goes
+  away for good once you've clung there twice. A `CoverHint` is a box you can drop anywhere, with
+  optional threats (the hint only shows while one is near).
 - **Searchlight shadows:** the round pools are cast from overhead, but their shadows are worked
   out from the lamp in the guard's hands (`StealthLight.occlusionFrom`), so crates throw shadows
   away from the bridge. A ledge crate's searchlight shadow only hides you while you're clinging to

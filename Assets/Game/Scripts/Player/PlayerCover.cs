@@ -48,6 +48,10 @@ namespace StealthProto
         /// <summary>True while melee is held to line up a knock.</summary>
         public bool PreviewingKnock { get; private set; }
         public Vector3 WallNormal => wallNormal;
+        /// <summary>Set by a <see cref="CoverHint"/> zone the player is standing in: shows its text when cover is in reach.</summary>
+        public CoverHint ActiveHint { get; set; }
+        bool hintCoverNearby;
+        float hintProbeTimer;
 
         public string Prompt
         {
@@ -56,6 +60,7 @@ namespace StealthProto
                 if (PreviewingKnock) return InCover ? "Release LMB: knock  |  let go of Shift: cancel" : "Release LMB: knock  |  move: cancel";
                 if (InCover) return Swinging ? "Corner view  |  hold LMB: knock" : LowCover ? "Crouched in cover  |  hold LMB: knock" : "In cover  |  hold LMB: knock";
                 if (inDuct) return "Hold LMB: knock";
+                if (ActiveHint != null && hintCoverNearby) return ActiveHint.text;
                 return null;
             }
         }
@@ -125,6 +130,7 @@ namespace StealthProto
             {
                 if (PreviewingKnock) CancelKnock();
                 TryEnter();
+                if (!InCover) UpdateHintProbe(dt);
             }
         }
 
@@ -142,6 +148,16 @@ namespace StealthProto
             // one you're facing, then the nearest.
             if (FindWall(probeHeights, out Vector3 n0, out float d0)) { Enter(false, n0, d0); return; }
             if (FindWall(lowProbeHeights, out Vector3 n1, out float d1)) Enter(true, n1, d1);
+        }
+
+        /// <summary>For a CoverHint: is there anything to cling to within reach right now? (5 times a second.)</summary>
+        void UpdateHintProbe(float dt)
+        {
+            if (ActiveHint == null) { hintCoverNearby = false; return; }
+            hintProbeTimer -= dt;
+            if (hintProbeTimer > 0f) return;
+            hintProbeTimer = 0.2f;
+            hintCoverNearby = FindWall(probeHeights, out _, out _) || FindWall(lowProbeHeights, out _, out _);
         }
 
         bool FindWall(float[] heights, out Vector3 bestNormal, out float bestDistance)
@@ -174,6 +190,8 @@ namespace StealthProto
         {
             if (low && !motor.SetCrouch(true)) return;
             LowCover = low;
+            if (ActiveHint != null) ActiveHint.NoteUsed();
+            hintCoverNearby = false;
             probeSet = low ? lowProbeHeights : probeHeights;
             InCover = true;
             wallNormal = bestNormal;

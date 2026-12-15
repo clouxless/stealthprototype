@@ -825,6 +825,17 @@ namespace StealthProto.EditorTools
             foreach (var (cx, cz) in new[] { (18.5f, -2f), (19.5f, -1f), (20f, 2.5f), (15.5f, 3f), (5.5f, -2f), (6.5f, -1f), (9f, -3.5f) })
                 G.Block(root, "PH_Crate", new Vector3(cx, LedgeTop + 0.6f, cz), Vector3.one * 1.2f, Quaternion.identity)
                     .AddComponent<CoverOnlyShadow>(); // hides you from the searchlights only while you cling (Shift)
+
+            // First place the cling matters: the C/D nook, off the top of the lower stairs. While
+            // you're beside C or D and L2's pool is coming, the HUD says to hold Shift (CoverHint).
+            // It retires after you've clung there twice.
+            var hint = new GameObject("PH_CoverHint_CD").AddComponent<CoverHint>();
+            hint.transform.SetParent(root, false);
+            hint.transform.position = new Vector3(6f, LedgeTop + 1f, -1.5f);
+            hint.size = new Vector3(4.4f, 3f, 4.4f);
+            hint.text = "Hold Shift: cling to the crate. Only clinging hides you from a searchlight";
+            hint.threats = new[] { swivelL2.transform };
+            hint.warnDistance = 6.5f;
         }
 
         /// <summary>
